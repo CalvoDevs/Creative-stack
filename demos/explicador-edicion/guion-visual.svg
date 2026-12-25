@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 714" role="img" aria-labelledby="title desc">
+  <title id="title">Cómo editás un video: guion visual para aprobar</title>
+  <desc id="desc">Seis planos frontales fijos, sin audio. Una tira de tres fotogramas pasa de la cámara al servidor y a la laptop. El centro de la tira, una pausa, se marca y sale solo después de la aprobación. El video final queda en pantalla. Referencia de movimiento: el ejemplo de búsqueda binaria a 02:49–03:13 del video auditado muestra la operación y el cambio juntos; los encuadres y dibujos de este guion son propios. Sin cámara virtual ni iluminación simulada.</desc>
+  <style>
+    text { font-family: 'DejaVu Sans', sans-serif; }
+    .title { fill:#f8f3e7; font-size:36px; font-weight:700; }
+    .big { fill:#f8f3e7; font-size:34px; font-weight:700; letter-spacing:-1.1px; }
+    .kicker { fill:#92dbbd; font-size:11px; font-weight:700; letter-spacing:1.45px; }
+    .result { fill:#c9ddd4; font-size:17px; }
+    .label { font-size:13px; font-weight:700; }
+    .time { fill:#c9ddd4; font-size:13px; }
+  </style>
+  <defs>
+    <g id="panel">
+      <rect width="480" height="270" fill="#10272b"/>
+      <path d="M24 52H456 M24 224H456" stroke="#426260"/>
+      <text x="24" y="33" class="kicker">CÓMO EDITÁS UN VIDEO</text>
+      <path d="M24 248H456" stroke="#426260" stroke-width="3"/>
+    </g>
+    <g id="image">
+      <rect width="42" height="29" rx="3" fill="#e6c68c"/>
+      <circle cx="29" cy="8" r="3" fill="#10272b"/>
+      <path d="M2 26l10-12 8 7 6-5 13 10z" fill="#315855"/>
+    </g>
+    <g id="strip">
+      <use href="#image"/>
+      <rect x="47" width="42" height="29" rx="3" fill="#375352"/>
+      <path d="M63 9v11m10-11v11" stroke="#e6c68c" stroke-width="3"/>
+      <use href="#image" x="94"/>
+    </g>
+    <g id="laptop">
+      <rect width="164" height="103" rx="8" fill="#17373a" stroke="#92dbbd" stroke-width="2"/>
+      <path d="M-9 107H173l-8 8H-1z" fill="#92dbbd"/>
+    </g>
+  </defs>
+  <rect width="1520" height="714" fill="#09191c"/>
+  <text x="24" y="53" class="title">Cómo editás un video</text>
+  <text x="1496" y="48" class="time" text-anchor="end">GUION PARA APROBAR · 12 s · SIN AUDIO</text>
+
+  <g transform="translate(24 76)">
+    <use href="#panel"/>
+    <text x="456" y="33" class="kicker" text-anchor="end">01 / 06</text>
+    <text x="24" y="129" class="big">Grabás</text>
+    <text x="24" y="169" class="result">Queda una toma.</text>
+    <rect x="278" y="78" width="164" height="105" rx="8" fill="#17373a" stroke="#e6c68c" stroke-width="2"/>
+    <path d="M288 119v-7h9m125 0h9v7m0 43v10h-9m-125 0h-9v-10" fill="none" stroke="#e6c68c" stroke-width="1.5"/>
+    <circle cx="298" cy="99" r="6" fill="#ff986f"/>
+    <text x="312" y="104" class="label" fill="#f8f3e7">Grabando</text>
+    <use href="#strip" x="292" y="132"/>
+    <path d="M24 248H89" stroke="#92dbbd" stroke-width="3"/>
+  </g>
+  <g transform="translate(520 76)">
+    <use href="#panel"/>
+    <text x="456" y="33" class="kicker" text-anchor="end">02 / 06</text>
+    <text x="24" y="129" class="big">El servidor</text>
+    <text x="24" y="169" class="result">Guarda el original.</text>
+    <rect x="278" y="78" width="164" height="105" rx="8" fill="#17373a" stroke="#92dbbd" stroke-width="2"/>
+    <path d="M278 111H442 M278 121H442 M278 172H442 M293 183v6m134-6v6" stroke="#92dbbd" stroke-width="2"/>
+    <circle cx="298" cy="99" r="4" fill="#92dbbd"/>
+    <text x="312" y="104" class="label" fill="#f8f3e7">Original intacto</text>
+    <use href="#strip" x="292" y="132"/>
+    <path d="M24 248H154" stroke="#92dbbd" stroke-width="3"/>
+  </g>
+  <g transform="translate(1016 76)">
+    <use href="#panel"/>
+    <text x="456" y="33" class="kicker" text-anchor="end">03 / 06</text>
+    <text x="24" y="129" class="big">La laptop</text>
+    <text x="24" y="169" class="result">Transcribe la toma.</text>
+    <use href="#laptop" x="278" y="78"/>
+    <use href="#strip" x="292" y="95"/>
+    <rect x="292" y="135" width="136" height="31" rx="4" fill="#315855"/>
+    <text x="360" y="155" class="label" fill="#f8f3e7" text-anchor="middle">«Así lo grabé»</text>
+    <path d="M24 248H222" stroke="#92dbbd" stroke-width="3"/>
+  </g>
+  <text x="24" y="369" class="time">00:00–00:01,8 · Se llena la tira dentro del visor.</text>
+  <text x="520" y="369" class="time">00:01,8–00:03,6 · La misma tira queda guardada.</text>
+  <text x="1016" y="369" class="time">00:03,6–00:05,5 · Aparece una línea de la transcripción.</text>
+
+  <g transform="translate(24 396)">
+    <use href="#panel"/>
+    <text x="456" y="33" class="kicker" text-anchor="end">04 / 06</text>
+    <text x="24" y="115" class="big">Propone<tspan x="24" dy="36">un corte</tspan></text>
+    <text x="24" y="188" class="result">La pausa queda marcada.</text>
+    <use href="#laptop" x="278" y="78"/>
+    <use href="#strip" x="292" y="126"/>
+    <rect x="339" y="126" width="42" height="29" rx="3" fill="none" stroke="#ff986f" stroke-width="3"/>
+    <text x="360" y="109" class="label" text-anchor="middle" fill="#ff986f">Pausa</text>
+    <path d="M360 113v8" stroke="#ff986f" stroke-width="2"/>
+    <path d="M24 248H298" stroke="#92dbbd" stroke-width="3"/>
+  </g>
+  <g transform="translate(520 396)">
+    <use href="#panel"/>
+    <text x="456" y="33" class="kicker" text-anchor="end">05 / 06</text>
+    <text x="24" y="129" class="big">Aprobás</text>
+    <text x="24" y="169" class="result">Se quita la pausa.</text>
+    <use href="#laptop" x="278" y="78"/>
+    <rect x="292" y="92" width="136" height="27" rx="5" fill="#92dbbd"/>
+    <path d="M306 105l4 4 7-8" fill="none" stroke="#10272b" stroke-width="2"/>
+    <text x="368" y="110" font-size="13" font-weight="700" fill="#10272b" text-anchor="middle">Aprobado</text>
+    <use href="#image" x="316" y="132"/>
+    <use href="#image" x="362" y="132"/>
+    <path d="M24 248H366" stroke="#92dbbd" stroke-width="3"/>
+  </g>
+  <g transform="translate(1016 396)">
+    <use href="#panel"/>
+    <text x="456" y="33" class="kicker" text-anchor="end">06 / 06</text>
+    <text x="24" y="129" class="big">Video final</text>
+    <text x="24" y="169" class="result">La laptop exporta el MP4.</text>
+    <rect x="278" y="78" width="164" height="105" rx="8" fill="#17373a" stroke="#92dbbd" stroke-width="2"/>
+    <use href="#image" transform="translate(320 88) scale(1.9)"/>
+    <circle cx="360" cy="115" r="12" fill="#10272b"/>
+    <path d="M357 109l8 6-8 6z" fill="#f8f3e7"/>
+    <path d="M295 148H425" stroke="#426260" stroke-width="3"/>
+    <text x="360" y="168" class="label" fill="#f8f3e7" text-anchor="middle">video-final.mp4</text>
+    <path d="M24 248H456" stroke="#92dbbd" stroke-width="3"/>
+  </g>
+  <text x="24" y="689" class="time">00:05,5–00:07,6 · Se marca la pausa sin sacarla.</text>
+  <text x="520" y="689" class="time">00:07,6–00:09,5 · Sale la pausa tras la aprobación.</text>
+  <text x="1016" y="689" class="time">00:09,5–00:12 · Aparece el MP4 y queda en pantalla.</text>
+</svg>
