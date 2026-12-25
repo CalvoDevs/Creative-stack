@@ -1,7 +1,8 @@
 {
-  "job_root": "/ruta/local/video-cut",
+  "job_root": null,
   "worker_job_root": "video-cut",
-  "worker_hostname": "nombre-del-worker",
+  "worker_hostname": null,
+  "worker_ssh_host": null,
   "worker_ssh": [
     "ssh",
     "-o",
@@ -9,16 +10,8 @@
     "-o",
     "StrictHostKeyChecking=yes",
     "-o",
-    "ConnectTimeout=8",
-    "worker-ejemplo"
+    "ConnectTimeout=8"
   ],
-  "worker_rsync": [
-    "rsync",
-    "--protect-args",
-    "-e",
-    "ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o ConnectTimeout=8"
-  ],
-  "worker_rsync_host": "worker-ejemplo",
   "vm_ffmpeg": [
     "ffmpeg"
   ],
@@ -31,9 +24,7 @@
   "worker_ffprobe": [
     "ffprobe"
   ],
-  "worker_whisperx": [
-    "/ruta/en/el/worker/bin/whisperx"
-  ],
+  "worker_whisperx": null,
   "worker_whisperx_flags": [],
   "vm_encoder": "h264_nvenc",
   "worker_encoder": "libx264",

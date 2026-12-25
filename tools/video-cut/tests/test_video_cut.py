@@ -30,14 +30,22 @@ def clip():
 def lab(clip):
     with TemporaryDirectory(prefix='video-cut-case-', dir=SCRATCH) as tmp:
         home = Path(tmp)
-        ssh, rsync, whisper = (home / name for name in ('ssh.py', 'rsync.py', 'whisper.py'))
+        ssh, rsync, whisper = (home / name for name in ('ssh.py', 'rsync', 'whisper.py'))
         ssh.write_text('''import os, shlex, subprocess, sys
+from pathlib import Path
 if os.environ.get('WORKER_DOWN'): sys.exit(255)
-if sys.argv[1] == 'hostname': print(os.environ.get('SSH_HOSTNAME', 'fixture-worker'))
+assert sys.argv[1:3] == ['--option', 'one "quoted" value']
+args = sys.argv[3:]
+user = args.pop(1) if args[:1] == ['-l'] else None
+if user: args.pop(0)
+host, command, *remaining = args
+with Path(__file__).with_name('ssh-hosts').open('a') as log:
+    print(f'{user}@{host}' if user else host, file=log)
+if command == 'hostname': print(os.environ.get('SSH_HOSTNAME', 'fixture-worker'))
+elif command == 'rsync': os.execvp(command, [command, *remaining])
 else:
-    from pathlib import Path
     os.environ['PATH'] = str(Path(__file__).parent) + os.pathsep + os.environ['PATH']
-    sys.exit(subprocess.run(shlex.split(sys.argv[1])).returncode)
+    sys.exit(subprocess.run(shlex.split(command)).returncode)
 ''')
         hostname = home / 'hostname'
         hostname.write_text('#!/bin/sh\nprintf "%s\\n" "${REMOTE_HOSTNAME:-fixture-worker}"\n')
@@ -46,13 +54,15 @@ else:
         launch = home / 'flatpak-like'
         launch.write_text('#!/bin/sh\ncd /\nexec "$@"\n')
         launch.chmod(0o700)
-        rsync.write_text('''from pathlib import Path
+        rsync.write_text(f'#!{sys.executable} -B\n' + '''from pathlib import Path
 import shutil, sys
 assert '--delete' not in sys.argv
+assert '--protect-args' in sys.argv
 with Path(__file__).with_name('transfers').open('a') as log: print('rsync', file=log)
-src, dest = (Path(x.removeprefix('fake:')) for x in sys.argv[-2:])
+src, dest = (Path(x.split(':', 1)[-1]) for x in sys.argv[-2:])
 shutil.copyfile(src, dest)
 ''')
+        rsync.chmod(0o700)
         whisper.write_text('''import json, os, sys
 from pathlib import Path
 assert os.environ['HF_HUB_OFFLINE'] == '1'
@@ -77,17 +87,20 @@ if os.environ.get('TRANSCRIPT_JSON'):
         local_media.write_text('#!/bin/sh\nprintf "%s\\n" "$1" >> "$(dirname "$0")/local-media.log"\nexec "$@"\n')
         local_media.chmod(0o700)
         cfg = {'job_root': str(vm), 'worker_job_root': str(worker), 'worker_hostname': 'fixture-worker',
-               'worker_ssh': [sys.executable, str(ssh)], 'worker_rsync': [sys.executable, str(rsync)],
-               'worker_rsync_host': 'fake', 'worker_ffmpeg': [str(launch), 'ffmpeg'],
+               'worker_ssh': [sys.executable, '-B', str(ssh), '--option', 'one "quoted" value'],
+               'worker_ssh_host': 'fake', 'worker_ffmpeg': [str(launch), 'ffmpeg'],
                'worker_ffprobe': [str(launch), 'ffprobe'],
                'vm_ffmpeg': [str(local_media), 'ffmpeg'], 'vm_ffprobe': [str(local_media), 'ffprobe'],
                'worker_encoder': 'libx264', 'vm_encoder': 'libx264',
                'worker_whisperx': [sys.executable, str(whisper)]}
         config.write_text(json.dumps(cfg), encoding='utf-8')
 
-        def run(*args, env=None):
+        def run(*args, env=None, real_rsync=False):
+            path = os.environ['PATH']
+            if not real_rsync:
+                path = str(home) + os.pathsep + path
             return subprocess.run([sys.executable, '-B', str(TOOL), '--config', str(config), '--json', *map(str, args)],
-                                  env={**os.environ, **(env or {})}, text=True, capture_output=True, timeout=60)
+                                  env={**os.environ, 'PATH': path, **(env or {})}, text=True, capture_output=True, timeout=60)
 
         yield run, vm / 'demo', clip
 
@@ -147,7 +160,11 @@ def test_worker_source_copy_unchanged(lab):
     ('vm_ffmpeg', [], 'vm_ffmpeg no puede estar vacío.'),
     ('worker_ssh', 'ssh worker', 'worker_ssh debe ser una lista de argumentos de texto.'),
     ('job_root', '', 'job_root debe ser una ruta no vacía.'),
-    ('worker_rsync_host', '-bad', 'worker_rsync_host debe ser un destino SSH sin ruta ni puerto.'),
+    ('worker_ssh_host', '-bad', 'worker_ssh_host debe ser un destino SSH sin ruta ni puerto.'),
+    ('worker_encoder', 'unknown', 'worker_encoder debe ser h264_nvenc o libx264.'),
+    ('worker_whisperx_flags', ['--no_align'],
+     'worker_whisperx_flags no admite flags que desactiven la alineación o usen un servicio externo.'),
+    ('worker_rsync_host', 'another-alias', 'Clave de configuración desconocida: worker_rsync_host.'),
 ])
 def test_config_invalid_values_do_not_create_a_job(lab, key, value, message):
     run, job, source = lab
@@ -163,6 +180,61 @@ def test_config_invalid_values_do_not_create_a_job(lab, key, value, message):
     failure(run('ingest', 'demo', source), message)
     assert set(root.iterdir()) == before
     assert not job.parent.exists()
+
+
+def test_config_rejects_example_remote_placeholders(lab):
+    run, job, source = lab
+    root = job.parents[1]
+    example = json.loads((TOOL.parent / 'config.example.json').read_text())
+    put(root / 'config.json', {**example, 'job_root': str(job.parent)})
+    failure(run('ingest', 'demo', source), 'Falta configurar worker_hostname.')
+    assert not job.parent.exists()
+    assert not (root / 'transfers').exists()
+    assert not (root / 'ssh-hosts').exists()
+
+
+@pytest.mark.parametrize('gap', [4, -0.1, True, '0.4', float('nan')])
+def test_config_bad_join_gap_is_rejected_before_transfer(lab, gap):
+    run, job, source = lab
+    root = job.parents[1]
+    path = root / 'config.json'
+    put(path, {**json.loads(path.read_text()), 'join_gap_seconds': gap})
+    failure(run('ingest', 'demo', source, '--from-worker'), 'join_gap_seconds debe estar entre 0 y 3 segundos.')
+    assert not job.parent.exists()
+    assert not (root / 'transfers').exists()
+    assert not (root / 'ssh-hosts').exists()
+
+
+def test_transfer_destination_is_the_verified_host(lab):
+    run, job, source = lab
+    root = job.parents[1]
+    path = root / 'config.json'
+    put(path, {**json.loads(path.read_text()), 'worker_ssh_host': 'editor@verified-alias'})
+    result = success(run('ingest', 'demo', source, '--from-worker', real_rsync=True))
+    assert (root / 'ssh-hosts').read_text().splitlines() == ['editor@verified-alias'] * 4
+    assert result['sha256'] == digest(source)
+    transcript = success(run('transcribe', 'demo', real_rsync=True))
+    assert Path(transcript['transcript']).is_file()
+    assert digest(root / "worker's jobs/demo/inbox/source.mp4") == result['sha256']
+    assert (root / 'ssh-hosts').read_text().splitlines() == ['editor@verified-alias'] * 13
+
+
+@pytest.mark.parametrize(('name', 'match'), [
+    ('scene[12].mp4', 'scene1.mp4'),
+    (r'with\slash*?.mp4', r'with\slash12.mp4'),
+    (r'with\slash.mp4', 'withslash.mp4'),
+])
+def test_remote_source_with_rsync_wildcards_is_literal(lab, name, match):
+    run, job, clip = lab
+    root = job.parents[1]
+    source = root / name
+    source.write_bytes(clip.read_bytes())
+    decoy = root / match
+    decoy.write_bytes(b'different file')
+    before = digest(source)
+    result = success(run('ingest', 'demo', source, '--from-worker', real_rsync=True))
+    assert (result['sha256'], digest(Path(result['original'])), digest(source)) == (before,) * 3
+    assert decoy.read_bytes() == b'different file'
 
 
 def test_config_worker_hostname_is_checked_before_and_during_remote_command(lab):
@@ -276,11 +348,11 @@ def test_reject_changed_binding(lab, target):
         failure(run('render', 'demo', 'v1'), 'v1 no tiene una aprobación válida.')
 
 
-def test_worker_offline_waits_or_renders_locally(lab):
+def test_worker_offline_exits_or_renders_locally(lab):
     run, _, source = lab
     success(run('ingest', 'demo', source))
     offline = {'WORKER_DOWN': '1'}
-    failure(run('transcribe', 'demo', env=offline), 'El worker no está disponible. La transcripción espera a que vuelva.')
+    failure(run('transcribe', 'demo', env=offline), 'El worker no está disponible. Vuelve a ejecutar transcribe cuando esté disponible.')
     failure(run('propose', 'demo'), 'Falta la transcripción. Ejecuta transcribe primero.')
     success(run('transcribe', 'demo'))
     revision = success(run('propose', 'demo'))

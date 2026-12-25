@@ -72,8 +72,6 @@ def sentences(segments, silences):
 
 def candidates(segments, silences, duration, rate, config):
     gap = timestamp(config['join_gap_seconds'])
-    if not 0 <= gap <= 3:
-        raise ValueError('join_gap_seconds debe estar entre 0 y 3 segundos.')
     segments = bound_words(segments, silences)
     words = sorted(w for segment in segments for w in segment)
     removals = []

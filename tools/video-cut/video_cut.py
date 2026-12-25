@@ -64,13 +64,20 @@ class WorkerOffline(ValueError):
 
 class Worker:
     def __init__(self, config, job):
-        self.config = config
-        self.data = {'root': config['worker_job_root'], 'job': job, 'hostname': config['worker_hostname']}
+        self.host = config['worker_ssh_host']
+        self.ssh = config['worker_ssh']
+        self.hostname = config['worker_hostname']
+        self.data = {'root': config['worker_job_root'], 'job': job, 'hostname': self.hostname}
         self.worker = (HERE / 'dell_worker.py').read_text(encoding='utf-8')
+
+    def command(self, cmd, timeout):
+        user, _, host = self.host.rpartition('@')
+        # Use the same destination arguments as rsync's remote shell.
+        return run([*self.ssh, *(['-l', user] if user else []), host, cmd], timeout=timeout)
 
     def identify(self):
         try:
-            p = run([*self.config['worker_ssh'], 'hostname'], timeout=20)
+            p = self.command('hostname', timeout=20)
         except subprocess.TimeoutExpired:
             raise WorkerOffline('El worker no está disponible.') from None
         if p.returncode == 255:
@@ -78,20 +85,31 @@ class Worker:
             if any(s in error for s in ('host key', 'identification has changed', 'permission denied', 'bad configuration')):
                 raise ValueError('No se pudo verificar o autenticar la conexión SSH con el worker.')
             raise WorkerOffline('El worker no está disponible.')
-        if checked(p).strip() != self.config['worker_hostname']:
+        if checked(p).strip() != self.hostname:
             raise ValueError(WORKER_IDENTITY_ERROR)
 
     def call(self, action, timeout=120, **kwargs):
         payload = json.dumps({**self.data, **kwargs})
         cmd = shlex.join(['python3', '-B', '-c', self.worker, action, payload])
-        return json.loads(checked(run([*self.config['worker_ssh'], cmd], timeout=timeout)))
+        return json.loads(checked(self.command(cmd, timeout=timeout)))
 
-    def transfer(self, src, dest):
-        # Both operands are absolute; --protect-args keeps filenames off the remote shell.
-        checked(run([*self.config['worker_rsync'], '--', src, dest], timeout=1800))
-
-    def remote(self, path):
-        return f'{self.config["worker_rsync_host"]}:{path}'
+    def transfer(self, local, remote, *, upload=False):
+        # rsync splits --rsh itself: double embedded quotes, not shell escapes.
+        shell = ' '.join('"' + arg.replace('"', '""') + '"' for arg in self.ssh)
+        args = ['rsync', '--protect-args', '-e', shell]
+        path = str(remote)
+        if not upload and any(c in path for c in '*?['):
+            if '\\' in path:
+                # The receiver can reject a matched name containing a literal backslash.
+                # An exact list avoids globbing without disabling file-list validation.
+                checked(run([*args, '--files-from=-', '--from0', '--no-relative', '--', f'{self.host}:/', local],
+                            input=path + '\x00', timeout=1800))
+                return
+            # Protected arguments bypass the shell, but the remote sender still globs.
+            path = re.sub(r'([*?\[])', r'\\\1', path)
+        operand = f'{self.host}:{path}'
+        src, dest = (local, operand) if upload else (operand, local)
+        checked(run([*args, '--', src, dest], timeout=1800))
 
     @contextmanager
     def staging(self, source, meta):
@@ -99,7 +117,7 @@ class Worker:
         try:
             args = {'file': source.name, 'sha256': meta['sha256']}
             if not self.call('cached', timeout=600, **args):
-                self.transfer(source, self.remote(work / 'transfer'))
+                self.transfer(source, work / 'transfer', upload=True)
                 self.call('stage', timeout=600, work=str(work), **args)
             yield job / 'inbox' / source.name, work
         except Exception:
@@ -143,7 +161,7 @@ class Job:
             name = 'source' + suffix
             path = folder / name
             if from_worker:
-                self.worker.transfer(self.worker.remote(remote), path)
+                self.worker.transfer(path, remote)
                 _, after = self.worker.call('source', timeout=600, path=source)
             else:
                 shutil.copyfile(local, path)
@@ -172,14 +190,12 @@ class Job:
         try:
             self.worker.identify()
         except WorkerOffline:
-            raise ValueError('El worker no está disponible. La transcripción espera a que vuelva.') from None
+            raise ValueError('El worker no está disponible. Vuelve a ejecutar transcribe cuando esté disponible.') from None
         memory()
         target = inside(self.work, 'transcript')
         if target.exists():
             raise ValueError('Ya hay una transcripción para este trabajo.')
         flags = self.config['worker_whisperx_flags']
-        if any(f.split('=')[0] in ('--no_align', '--diarize', '--hf_token') for f in flags):
-            raise ValueError('No se permiten flags que desactiven la alineación o usen un servicio externo.')
         if not meta['audio']:
             raise ValueError('El original no tiene audio para transcribir.')
         with (locked(self.root / '.heavy.lock'),
@@ -191,7 +207,7 @@ class Job:
             self.worker.call('whisper', timeout=700, work=str(work), file=source.name, sha256=meta['sha256'],
                            args=args, ffmpeg=self.config['worker_ffmpeg'], **{'remote_timeout': 600})
             for suffix in ('.json', '.srt'):
-                self.worker.transfer(self.worker.remote(work / ('source' + suffix)), temp / ('transcript' + suffix))
+                self.worker.transfer(temp / ('transcript' + suffix), work / ('source' + suffix))
             transcript(temp / 'transcript.json', meta)
             self.original()
             self.work.mkdir(exist_ok=True)
@@ -363,14 +379,14 @@ class Job:
                 host, encoder = 'worker', self.config['worker_encoder']
                 with self.worker.staging(source, meta) as (remote, work):
                     if preview and subs:
-                        self.worker.transfer(cap, self.worker.remote(work / 'captions.srt'))
+                        self.worker.transfer(cap, work / 'captions.srt', upload=True)
                     args = encode_args(self.config['worker_ffmpeg'], remote, work / 'video.mp4', keep, meta,
                                        encoder, preview, work / 'captions.srt' if subs else None)
                     probe = probe_args(self.config['worker_ffprobe'], work / 'video.mp4')
                     doc = self.worker.call('encode', timeout=1900, work=str(work), file=source.name, sha256=meta['sha256'],
                                          args=args, probe=probe, remote_timeout=1800)
                     verify_export(doc, meta, keep, preview)
-                    self.worker.transfer(self.worker.remote(work / 'video.mp4'), out)
+                    self.worker.transfer(out, work / 'video.mp4')
             verify_export(json.loads(checked(run(probe_args(self.config['vm_ffprobe'], out)))), meta, keep, preview)
             self.original()
             if self.binding(meta, name, path) != binding:
@@ -442,11 +458,17 @@ def cli(ctx, config, json_output):
         if not isinstance(overrides, dict):
             raise ValueError('La configuración debe ser un objeto JSON.')
         values.update(overrides)
-        commands = ('worker_ssh', 'worker_rsync', 'worker_ffmpeg', 'worker_ffprobe',
-                    'worker_whisperx', 'worker_whisperx_flags', 'vm_ffmpeg', 'vm_ffprobe')
-        for key in ('worker_hostname', 'job_root', 'worker_job_root', 'worker_rsync_host', *commands):
-            if key not in values:
+        commands = ('worker_ssh', 'worker_ffmpeg', 'worker_ffprobe', 'worker_whisperx',
+                    'worker_whisperx_flags', 'vm_ffmpeg', 'vm_ffprobe')
+        encoders = ('vm_encoder', 'worker_encoder')
+        keys = ('worker_hostname', 'job_root', 'worker_job_root', 'worker_ssh_host',
+                *commands, *encoders, 'join_gap_seconds')
+        for key in keys:
+            if values.get(key) is None:
                 raise ValueError(f'Falta configurar {key}.')
+        for key in values:
+            if key not in keys:
+                raise ValueError(f'Clave de configuración desconocida: {key}.')
         if not isinstance(values['worker_hostname'], str) or not re.fullmatch(
                 r'[A-Za-z0-9][A-Za-z0-9.-]*', values['worker_hostname']):
             raise ValueError('worker_hostname debe ser un hostname sin espacios.')
@@ -454,17 +476,26 @@ def cli(ctx, config, json_output):
             path = values[key]
             if not isinstance(path, str) or not path.strip() or '\x00' in path:
                 raise ValueError(f'{key} debe ser una ruta no vacía.')
-        if not isinstance(values['worker_rsync_host'], str) or not re.fullmatch(
-                r'(?:[A-Za-z0-9_][A-Za-z0-9_.-]*@)?[A-Za-z0-9][A-Za-z0-9._-]*', values['worker_rsync_host']):
-            raise ValueError('worker_rsync_host debe ser un destino SSH sin ruta ni puerto.')
+            if path.startswith('~') or '..' in Path(path).parts:
+                raise ValueError(f'{key} no admite rutas que empiecen con «~» ni componentes «..».')
+        if not isinstance(values['worker_ssh_host'], str) or not re.fullmatch(
+                r'(?:[A-Za-z0-9_][A-Za-z0-9_.-]*@)?[A-Za-z0-9][A-Za-z0-9._-]*', values['worker_ssh_host']):
+            raise ValueError('worker_ssh_host debe ser un destino SSH sin ruta ni puerto.')
         for key in commands:
             args = values[key]
             if not isinstance(args, list) or not all(isinstance(x, str) and x and '\x00' not in x for x in args):
                 raise ValueError(f'{key} debe ser una lista de argumentos de texto.')
             if not args and key != 'worker_whisperx_flags':
                 raise ValueError(f'{key} no puede estar vacío.')
-        if any(values[key] not in ('h264_nvenc', 'libx264') for key in ('vm_encoder', 'worker_encoder')):
-            raise ValueError('El encoder debe ser h264_nvenc o libx264.')
+        for key in encoders:
+            if values[key] not in ('h264_nvenc', 'libx264'):
+                raise ValueError(f'{key} debe ser h264_nvenc o libx264.')
+        flags = values['worker_whisperx_flags']
+        if any(f.split('=')[0] in ('--no_align', '--diarize', '--hf_token') for f in flags):
+            raise ValueError('worker_whisperx_flags no admite flags que desactiven la alineación o usen un servicio externo.')
+        gap = values['join_gap_seconds']
+        if type(gap) not in (float, int) or not 0 <= gap <= 3:
+            raise ValueError('join_gap_seconds debe estar entre 0 y 3 segundos.')
     except (OSError, ValueError, TypeError) as error:
         raise click.ClickException(str(error)) from None
     ctx.obj = {'config': values, 'json': json_output}
@@ -485,7 +516,7 @@ def ingest(ctx, trabajo, archivo, from_worker):
 @click.option('--language', type=click.Choice(['es', 'en']), default='es', show_default=True, help='Idioma de la grabación.')
 @click.pass_context
 def transcribe(ctx, trabajo, language):
-    """Alinea palabras en el worker y devuelve JSON y SRT. Espera si está desconectado."""
+    """Alinea palabras en el worker y devuelve JSON y SRT. Si está desconectado, vuelve a intentarlo cuando regrese."""
     execute(ctx, trabajo, 'transcribe', language=language)
 
 

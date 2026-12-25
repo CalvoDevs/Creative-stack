@@ -25,14 +25,14 @@ Copia [`config.example.json`](config.example.json) a un archivo privado fuera de
 
 - `job_root` y `worker_job_root`: directorios de trabajo. Usa una ruta absoluta local; la ruta remota puede ser absoluta o relativa al directorio personal del worker. No uses `~` ni enlaces simbólicos.
 - `worker_hostname`: salida exacta de `hostname` en el worker. Se verifica antes de transferir y dentro de cada operación remota.
-- `worker_ssh`: comando SSH y destino, o un lanzador equivalente. Configura de antemano la clave de host, exige su verificación y usa autenticación no interactiva.
-- `worker_rsync` y `worker_rsync_host`: comando de transferencia y destino SSH (alias o `usuario@host`, sin puerto ni ruta). Conserva `--protect-args` y apunta al mismo worker y a la misma clave de host en ambos transportes.
+- `worker_ssh`: comando SSH y opciones, sin destino. Configura de antemano la clave de host, exige su verificación y usa autenticación no interactiva.
+- `worker_ssh_host`: único destino de los comandos remotos y de rsync (alias o `usuario@host`, sin puerto ni ruta). Las transferencias usan las mismas opciones SSH y conservan los nombres de archivo literales.
 - `vm_ffmpeg`, `vm_ffprobe`, `worker_ffmpeg` y `worker_ffprobe`: comandos de FFmpeg y ffprobe en cada equipo.
 - `worker_whisperx`: comando de WhisperX en el worker; usa la ruta absoluta de su ejecutable. `worker_whisperx_flags` admite argumentos adicionales, sin desactivar la alineación ni usar servicios externos.
 - `vm_encoder` y `worker_encoder`: `libx264` o `h264_nvenc`. Si NVENC falla en el equipo local, se vuelve a intentar con libx264.
 - `join_gap_seconds`: silencio que queda en una pausa recortada, de 0 a 3 segundos (0,4 por defecto).
 
-Escribe los comandos como listas de argumentos JSON. No guardes claves, rutas privadas, grabaciones ni transcripciones en el repositorio.
+Sustituye todos los `null` de la plantilla antes de ejecutar un subcomando. Escribe los comandos como listas de argumentos JSON. No guardes claves, rutas privadas, grabaciones ni transcripciones en el repositorio.
 
 ## Uso
 
@@ -55,7 +55,7 @@ cut_video approve mi-toma v1
 cut_video render mi-toma v1
 ```
 
-Los archivos quedan en `<job_root>/mi-toma/deliverables/v1/`. El OTIO apunta a la copia verificada del original. Si el worker no está disponible, la transcripción espera. Con una transcripción ya guardada puedes previsualizar y renderizar en el equipo local. Un error de identidad o autenticación SSH bloquea la operación; no activa el respaldo local.
+Los archivos quedan en `<job_root>/mi-toma/deliverables/v1/`. El OTIO apunta a la copia verificada del original. Si el worker no está disponible, el comando de transcripción termina con error. Vuelve a ejecutarlo cuando el worker esté disponible. Con una transcripción ya guardada puedes previsualizar y renderizar en el equipo local. Un error de identidad o autenticación SSH bloquea la operación; no activa el respaldo local.
 
 ## Límites y pruebas
 
