@@ -1,0 +1,8 @@
+# Turn a short request into a working page
+
+Keep a single design route. Use the cinematic browser gate for explicit cinematic work; keep the governing design checks for other pages. A project’s design system and required checks stay in force either way.
+
+1. Identify the offer, audience and next useful action from the approved material and existing page. On a revision, note the working routes, forms, links and keyboard flow. Improve weak sections in order of their effect on the visitor’s task. Do not make up business facts, prices, client names, quotes or availability.
+2. Choose an object or idea that can explain the offer through movement. Start with SVG or CSS if its shape is enough; use 3D if depth or viewpoint carries information. Pick a material and light treatment that fits the brand. If an object recurs, change what it shows rather than repeating the same view. Use a reference to identify useful principles, not to copy a site.
+3. Give each section a question to answer and distinct content. Keep the first action visible and the next action real. A working calculator needs labeled units, clear assumptions and checks against two known results plus invalid inputs. If an honest tool or live contact route is missing, leave out the optional tool or ask only for the required detail. Never fake a send, booking or quote.
+4. Build a static readable draft before adding motion. Check for missing information, rank the weakest sections and fix the ones in scope. Test changed controls and repeat the main tasks the changes may affect. Use the [browser gate](implementation.md#browser-review-and-finish) for explicit cinematic work. Compare actual screenshots with the goal and bound discretionary critique to two rounds.
