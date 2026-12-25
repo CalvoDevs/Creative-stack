@@ -1,5 +1,5 @@
-export const fps = 30;
-export const frameCount = 216;
-export const width = 1920;
-export const height = 1080;
-export const storyboard = [0, 24, 53, 74, 95, 116, 162, 190, 215];
+export const fps = 8;
+export const frameCount = 40;
+export const width = 1600;
+export const height = 900;
+export const storyboard = [0, 4, 7, 10, 14, 19, 25, 32, 39];

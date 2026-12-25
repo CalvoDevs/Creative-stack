@@ -2,22 +2,14 @@ import {Renderer, RendererResult, Vector2} from '@motion-canvas/core';
 import project from './project?project';
 import {exporterId} from './exporter';
 import {fps, frameCount, width, height} from './formato.mjs';
-import foto from './foto.jpg';
 
 window.renderFrames = async samples => {
   window.sampleFrames = samples;
-  const photo = new Image();
-  photo.src = foto;
-  await Promise.all([
-    photo.decode(),
-    document.fonts.load('116px "DejaVu Serif"', 'Creative-stack'),
-    document.fonts.load('700 36px "DejaVu Sans"', 'Video Edición 3D Imagen y web'),
-  ]);
   const renderer = new Renderer(project);
   const completion = new Promise<RendererResult>(resolve => renderer.onFinished.subscribe(resolve));
   await renderer.render({
     name: 'portada', range: [0, (frameCount - 1) / fps], fps, size: new Vector2(width, height),
-    resolutionScale: 1, colorSpace: 'srgb', background: '#10272b',
+    resolutionScale: 1, colorSpace: 'srgb', background: '#e9de55',
     exporter: {name: exporterId, options: {}},
   });
   if (await completion !== RendererResult.Success) {

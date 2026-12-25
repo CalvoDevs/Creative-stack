@@ -141,19 +141,16 @@ async function render(mode) {
   }
 
   const encodeStart = performance.now();
-  run(ffmpeg, [...input, '-an', '-vf', 'scale=out_color_matrix=bt709', '-c:v', 'libx264', '-preset', 'fast', '-crf', '17',
-    '-threads', '4', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-    '-movflags', '+faststart', '/scratch/portada.mp4']);
-  phase('FFmpeg H.264', encodeStart);
-
-  const gifStart = performance.now();
-  const gifFilter = 'fps=15,scale=800:-1:flags=lanczos';
-  run(ffmpeg, [...input, '-filter_threads', '2', '-vf', `${gifFilter},palettegen=stats_mode=diff`,
+  const gifFilter = 'scale=1120:-1:flags=lanczos';
+  run(ffmpeg, [...input, '-filter_threads', '2', '-vf', `${gifFilter},palettegen=stats_mode=full`,
     '-frames:v', '1', '-threads', '2', '-update', '1', '/scratch/paleta.png']);
   run(ffmpeg, [...input, '-i', '/scratch/paleta.png', '-filter_complex_threads', '2', '-filter_complex',
-    `[0:v]${gifFilter}[base];[base][1:v]paletteuse=dither=bayer:bayer_scale=3:diff_mode=rectangle`,
+    `[0:v]${gifFilter}[base];[base][1:v]paletteuse=dither=none:diff_mode=rectangle`,
     '-an', '-loop', '0', '/scratch/portada.gif']);
-  phase('FFmpeg GIF (dos pasadas)', gifStart);
+  run(ffmpeg, ['-nostdin', '-v', 'error', '-i', '/scratch/frames/000000.png', '-map_metadata', '-1',
+    '-frames:v', '1', '-c:v', 'libwebp', '-preset', 'picture', '-quality', '85', '-threads', '2',
+    '-update', '1', '/scratch/portada.webp']);
+  phase('FFmpeg GIF y WebP', encodeStart);
 }
 
 const [command, workerMode] = process.argv.slice(2);
@@ -161,7 +158,7 @@ if (command === '--worker') {
   await render(workerMode);
 } else {
   if (command != null && command !== '--storyboard') throw new Error('Uso: node render.mjs [--storyboard]');
-  const mode = command === '--storyboard' ? 'storyboard' : 'video';
+  const mode = command === '--storyboard' ? 'storyboard' : 'portada';
   const mem = run('free', ['-m'], {encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit']});
   process.stdout.write(mem);
   const available = Number(mem.split('\n').find(line => line.startsWith('Mem:'))?.trim().split(/\s+/).at(-1));
@@ -171,7 +168,8 @@ if (command === '--worker') {
     mkdirSync(join(prefix, 'work'));
     // Vite 5 writes a temporary config bundle beside its inputs, so build a scratch copy.
     for (const name of ['vite.config.ts', 'render.mjs', 'render.html', 'render-page.ts', 'exporter.ts',
-      'project.ts', 'project.meta', 'portada.ts', 'portada.meta', 'formato.mjs', 'package.json', 'foto.jpg']) {
+      'project.ts', 'project.meta', 'portada.ts', 'portada.meta', 'formato.mjs', 'package.json',
+      'explosion-pop.jpg', 'recortes.ts', 'titulo.svg']) {
       copyFileSync(join(root, name), join(prefix, 'work', name));
     }
     run('bwrap', ['--unshare-all', '--die-with-parent', '--clearenv',
@@ -185,9 +183,13 @@ if (command === '--worker') {
       '--setenv', 'PATH', '/usr/bin', '--setenv', 'HOME', '/scratch', '--setenv', 'TMPDIR', '/scratch',
       '--', '/node', 'render.mjs', '--worker', mode]);
     mkdirSync(join(root, 'output'), {recursive: true});
-    const files = mode === 'storyboard' ? ['storyboard.png'] : ['portada.mp4', 'portada.gif'];
-    for (const name of files) {
-      copyFileSync(join(prefix, name), join(root, 'output', name));
+    if (mode === 'storyboard') {
+      copyFileSync(join(prefix, 'storyboard.png'), join(root, 'output', 'storyboard.png'));
+    } else {
+      copyFileSync(join(prefix, 'portada.gif'), join(root, 'output', 'portada.gif'));
+      for (const name of ['portada.gif', 'portada.webp']) {
+        copyFileSync(join(prefix, name), join(root, '..', '..', 'assets', name));
+      }
     }
   } finally {
     // The runner owns this freshly created directory and removes it on all normal exits.

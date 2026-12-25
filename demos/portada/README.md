@@ -1,12 +1,20 @@
-# Portada de Creative-stack
+# Portada animada de Creative Stack
 
-Una imagen generada con Google Flow ([`foto.jpg`](foto.jpg)), una toma fija y 7,2 segundos sin audio. La lámpara se enciende, aparecen los rótulos junto a sus objetos y la mesa vuelve a quedar en penumbra. El título permanece visible en todo el ciclo.
+La [ilustración de origen](explosion-pop.jpg) se generó con IA en Google Flow. El título «Creative Stack» se dibujó letra por letra como un collage de papel. El subtítulo usa trazados de Noto Sans Condensed Bold, bajo la [licencia SIL OFL 1.1](OFL-Noto.txt). El render no descarga fuentes ni necesita que estén instaladas.
+
+`recortes.ts` separa siete objetos con máscaras dibujadas sobre la imagen y retoca el papel y la trama que quedan detrás de ellos. `portada.ts` anima los recortes, el estallido, los rayos y el título. La cabeza queda fija como referencia.
+
+| Tiempo | Acción |
+| --- | --- |
+| 0,00–0,50 s | La portada empieza completa, con el título y el subtítulo en la zona amarilla. |
+| 0,50–1,75 s | Primer golpe: el estallido crece, las piezas saltan en turnos y el rótulo da un tirón. |
+| 1,75–2,38 s | Los recortes se balancean antes del segundo golpe. |
+| 2,38–3,75 s | Segundo golpe, más corto. Los rayos se desplazan detrás de los recortes. |
+| 3,75–5,00 s | El collage vuelve a su pose inicial antes de repetir el ciclo. |
 
 ## Volver a renderizar
 
-Se necesitan Node.js, Bubblewrap (`bwrap`), Google Chrome en `/opt/google/chrome`, FFmpeg y las fuentes DejaVu Sans y DejaVu Serif. El render comprueba que haya al menos 2500 MB disponibles.
-
-Desde la raíz del repositorio:
+Se necesitan Node.js, Bubblewrap (`bwrap`), Google Chrome en `/opt/google/chrome` y FFmpeg con `libwebp`. El render exige al menos 2500 MB disponibles. Desde la raíz del repositorio:
 
 ```sh
 cd demos/portada
@@ -31,8 +39,6 @@ node render.mjs --storyboard
 node render.mjs
 ```
 
-La primera orden guarda nueve fotogramas: 0,00; 0,80; 1,77; 2,47; 3,17; 3,87; 5,40; 6,33 y 7,17 s, en orden de lectura. De 0,24 a 1,46 s entra la luz de latón sobre el fondo verde petróleo. Entre 1,25 y 3,89 s aparecen «Video», «Edición», «3D» e «Imagen y web». Los cuatro rótulos se mantienen hasta 5,48 s; luego desaparecen y la luz baja antes del reinicio. `portada.ts` define estos tiempos y las guías.
+La primera orden genera la [hoja de fotogramas](output/storyboard.png) con nueve poses, de izquierda a derecha y de arriba abajo. La segunda escribe el [GIF](output/portada.gif) (1120 × 630, 40 fotogramas a 8 fps, 5 segundos, bucle infinito) y copia la versión publicable a [`assets/portada.gif`](../../assets/portada.gif). También escribe el primer fotograma como [WebP de 1600 × 900](../../assets/portada.webp).
 
-La segunda orden genera `output/portada.mp4` (1920 × 1080, H.264, 30 fps) y `output/portada.gif` (800 × 450, 15 fps de media, bucle infinito y paleta de dos pasadas). Motion Canvas dibuja ambos en Chrome headless con un perfil descartable; FFmpeg codifica después de cerrar el navegador. El proceso no abre puertos ni usa la red y retira los temporales de `/var/tmp`. Vite 5.4.21 se conserva del piloto; usalo solo para la compilación estática, no para levantar un servidor.
-
-Archivos publicados: [GIF](output/portada.gif), [MP4](output/portada.mp4) y [hoja de fotogramas](output/storyboard.png). Es una animación de una imagen fija, no una grabación.
+Motion Canvas compone los fotogramas en Chrome headless sin abrir puertos. FFmpeg crea el GIF con una paleta común y sin tramado añadido. Los PNG intermedios y el perfil de Chrome se borran al terminar. Vite 5.4.21 se usa solo para compilar la página local de render.
