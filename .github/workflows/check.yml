@@ -1,0 +1,31 @@
+name: Verificar repositorio
+
+'on': [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.13'
+      - run: python3 scripts/test_check.py
+      - run: python3 scripts/check.py
+      - name: Preparar pruebas de video-cut
+        working-directory: tools/video-cut
+        run: |
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          python3 -m venv .venv
+          .venv/bin/python -m pip install --only-binary=:all: --require-hashes -r requirements.txt
+      - name: Probar la configuración de video-cut sin worker
+        working-directory: tools/video-cut
+        run: .venv/bin/python -B -m pytest -p no:cacheprovider tests/test_video_cut.py -k test_config_
