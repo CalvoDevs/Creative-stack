@@ -219,9 +219,24 @@ def test_transfer_destination_is_the_verified_host(lab):
     assert (root / 'ssh-hosts').read_text().splitlines() == ['editor@verified-alias'] * 13
 
 
+def test_remote_source_rejects_backslash_with_wildcard_before_transfer(lab):
+    run, job, clip = lab
+    root = job.parents[1]
+    source = root / r'scene\[1].mp4'
+    source.write_bytes(clip.read_bytes())
+    before = digest(source)
+    failure(run('ingest', 'demo', source, '--from-worker'),
+            'No se puede descargar una ruta con una barra invertida y un comodín (*, ? o [). '
+            'Cambia el nombre del archivo o cópialo primero al equipo local.')
+    assert not (root / 'transfers').exists()
+    assert not (root / 'ssh-hosts').exists()
+    assert not job.parent.exists()
+    assert digest(source) == before
+
+
 @pytest.mark.parametrize(('name', 'match'), [
     ('scene[12].mp4', 'scene1.mp4'),
-    (r'with\slash*?.mp4', r'with\slash12.mp4'),
+    ('with*?.mp4', 'with12.mp4'),
     (r'with\slash.mp4', 'withslash.mp4'),
 ])
 def test_remote_source_with_rsync_wildcards_is_literal(lab, name, match):

@@ -58,6 +58,12 @@ def memory():
         raise ValueError('La VM necesita 2500 MiB de memoria disponible.')
 
 
+def validate_download_path(path):
+    if '\\' in path and any(c in path for c in '*?['):
+        raise ValueError('No se puede descargar una ruta con una barra invertida y un comodín (*, ? o [). '
+                         'Cambia el nombre del archivo o cópialo primero al equipo local.')
+
+
 class WorkerOffline(ValueError):
     pass
 
@@ -98,13 +104,8 @@ class Worker:
         shell = ' '.join('"' + arg.replace('"', '""') + '"' for arg in self.ssh)
         args = ['rsync', '--protect-args', '-e', shell]
         path = str(remote)
-        if not upload and any(c in path for c in '*?['):
-            if '\\' in path:
-                # The receiver can reject a matched name containing a literal backslash.
-                # An exact list avoids globbing without disabling file-list validation.
-                checked(run([*args, '--files-from=-', '--from0', '--no-relative', '--', f'{self.host}:/', local],
-                            input=path + '\x00', timeout=1800))
-                return
+        if not upload:
+            validate_download_path(path)
             # Protected arguments bypass the shell, but the remote sender still globs.
             path = re.sub(r'([*?\[])', r'\\\1', path)
         operand = f'{self.host}:{path}'
@@ -115,6 +116,7 @@ class Worker:
     def staging(self, source, meta):
         job, work = map(Path, self.call('prepare'))
         try:
+            validate_download_path(str(work))
             args = {'file': source.name, 'sha256': meta['sha256']}
             if not self.call('cached', timeout=600, **args):
                 self.transfer(source, work / 'transfer', upload=True)
@@ -415,6 +417,8 @@ def execute(ctx, slug, action, **kwargs):
         job = Job(ctx.obj['config'], slug)
         with ExitStack() as stack:
             if action == 'ingest':
+                if kwargs['from_worker']:
+                    validate_download_path(kwargs['source'])
                 job.path.mkdir(parents=True, exist_ok=True)
             elif not job.path.exists():
                 raise ValueError('Falta el original. Ejecuta ingest primero.')
@@ -504,7 +508,9 @@ def cli(ctx, config, json_output):
 @cli.command()
 @click.argument('trabajo')
 @click.argument('archivo')
-@click.option('--from-worker', '--from-dell', is_flag=True, help='Origen en el worker, sin prefijo. Ruta relativa a su carpeta personal.')
+@click.option('--from-worker', '--from-dell', is_flag=True,
+              help='Origen en el worker, sin prefijo. Ruta relativa a su carpeta personal. '
+                   'No combines una barra invertida con comodines (*, ? o [).')
 @click.pass_context
 def ingest(ctx, trabajo, archivo, from_worker):
     """Guarda una copia verificada y de solo lectura de ARCHIVO."""

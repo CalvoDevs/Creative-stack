@@ -6,7 +6,7 @@ Con el entorno virtual activo, ejecuta desde el directorio de la herramienta:
 TMPDIR=/var/tmp python -B -m pytest -p no:cacheprovider tests
 ```
 
-Las pruebas ejecutan el CLI en procesos separados. Generan clips sintéticos con FFmpeg y sustituyen SSH y WhisperX por programas locales. La prueba de nombres literales usa rsync real con un adaptador local; las demás sustituyen rsync. No se conectan al worker ni descargan modelos. Los temporales se eliminan al terminar.
+Las pruebas ejecutan el CLI en procesos separados. Generan clips sintéticos con FFmpeg y sustituyen SSH y WhisperX por programas locales. Las pruebas de nombres literales y de destino verificado usan rsync real con un adaptador local; las demás sustituyen rsync. No se conectan al worker ni descargan modelos. Los temporales se eliminan al terminar.
 
 - Comprueban el SHA-256 y los permisos del original en la ingesta local y remota, y que no se sobrescriba una copia previa.
 - Verifican que se respete la configuración de FFmpeg y ffprobe, que la identidad se compruebe en ambos extremos y que se rechace una configuración inválida sin crear trabajos.
