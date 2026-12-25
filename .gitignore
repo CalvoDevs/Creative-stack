@@ -1,0 +1,42 @@
+# Dependencias y cachés
+node_modules/
+dist/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.cache/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+
+# Configuración local, grabaciones y salidas de trabajo
+.env
+.env.*
+recordings/
+grabaciones/
+*.mov
+*.mkv
+*.m4v
+*.webm
+*.mp4
+*.wav
+*.srt
+*.otio
+jobs/
+.jobs/
+video-cut-jobs/
+worker-jobs/
+.scratch/
+
+# Perfiles y estados del navegador
+browser-profile/
+browser-profiles/
+chrome-profile/
+playwright-profile/
+.flow-images/
+
+# Exportaciones de las demos públicas
+!/assets/portada.mp4
+!/demos/portada/output/portada.mp4
+!/demos/explicador-edicion/output/video.mp4
