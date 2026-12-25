@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { spawn } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdtemp, mkdir, readdir, readFile, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { createServer as httpServer } from "node:http";
 import { tmpdir } from "node:os";
@@ -426,9 +426,11 @@ test("config: stdio validates the home output, override, Chrome path and project
   const home = await mkdtemp(join(scratch, "home-"));
   await symlink(scratch, join(home, "flow-images"));
   const invalidChrome = join(home, "missing-chrome");
+  const chromeError = "Set FLOW_IMAGES_CHROME to the absolute path of a Google Chrome or Chromium binary (not a custom launcher script).";
   for (const [extra, expected] of [
     [{}, outputError],
-    [{ FLOW_IMAGES_OUTPUT: home }, "Set FLOW_IMAGES_CHROME to the absolute path of the Chrome executable (not a wrapper)."],
+    [{ FLOW_IMAGES_OUTPUT: home }, chromeError],
+    [{ FLOW_IMAGES_OUTPUT: home, FLOW_IMAGES_CHROME: "/usr/bin/true" }, chromeError],
     [{ FLOW_IMAGES_OUTPUT: "relative" }, outputError],
     [{ FLOW_IMAGES_PROJECT: "" }, "Set FLOW_IMAGES_PROJECT to the exact UUID from the Flow project URL."],
     [{ FLOW_IMAGES_PROJECT: "not-a-project" }, "Set FLOW_IMAGES_PROJECT to the exact UUID from the Flow project URL."],
@@ -449,6 +451,44 @@ test("config: stdio validates the home output, override, Chrome path and project
       assert.equal(stderr, "");
     } finally { await client.close(); }
   }
+});
+
+test("config: status leaves output absent and generation saves private original bytes", async t => {
+  const { client, counts, outputDir } = await setup(t, {
+    directDownload: true, output: ({ outputDir }) => join(outputDir, "new"),
+  });
+  const directory = join(outputDir, "new");
+  await assert.rejects(stat(directory), { code: "ENOENT" });
+  assert.deepEqual(await invoke(client, "flow_status"), { error: false, text: JSON.stringify({ state: "ready", project }) });
+  await assert.rejects(stat(directory), { code: "ENOENT" });
+  assert.deepEqual(await counts(), [0, 0, 0, ""]);
+
+  const job_id = await submitted(client);
+  assert.equal((await stat(directory)).mode & 0o7777, 0o700);
+  const name = `flow-${job_id}.png`;
+  const file = join(directory, name);
+  assert.deepEqual(await terminal(client, job_id), { state: "saved", job_id, file });
+  assert.deepEqual(await readdir(directory), [name]);
+  assert.equal((await stat(file)).mode & 0o7777, 0o600);
+  assert.deepEqual(await readFile(file), png);
+  assert.deepEqual(await counts(), [1, 0, 1, prompt]);
+});
+
+test("config: login refuses /usr/bin/true without launching it", async () => {
+  const home = await mkdtemp(join(scratch, "home-"));
+  // Node logs spawn attempts to stderr; give login only fixture environment values.
+  const { error, status, signal, stdout, stderr } = spawnSync(process.execPath,
+    [fileURLToPath(new URL("../dist/login.js", import.meta.url))], {
+      encoding: "utf8", timeout: 5000,
+      env: { HOME: home, TMPDIR: scratch, DISPLAY: ":999", FLOW_IMAGES_CHROME: "/usr/bin/true", NODE_DEBUG: "child_process" },
+    });
+  assert.equal(error, undefined);
+  assert.equal(status, 1);
+  assert.equal(signal, null);
+  assert.equal(stdout, "");
+  assert.match(stderr, /^Set FLOW_IMAGES_CHROME[^\n]*Chrome[^\n]*\n$/);
+  assert.doesNotMatch(stderr, /CHILD_PROCESS/);
+  assert.deepEqual(await readdir(home), []);
 });
 
 for (const [name, format] of [

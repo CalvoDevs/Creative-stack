@@ -22,17 +22,40 @@ const profileError = "The dedicated ~/.flow-images/chrome-profile directory is u
 const ownershipError = "Port 9333 is not owned by the dedicated Flow Chrome on loopback. Do not attach to it.";
 const loginError = "Run the flow-images login command on the VM desktop, then open the configured project.";
 const unresponsiveError = "The dedicated Chrome window is not responding. Close it and run npm run login again on the VM desktop.";
+const chromePathError = "Set FLOW_IMAGES_CHROME to the absolute path of a Google Chrome or Chromium binary (not a custom launcher script).";
+const packagedLaunchers = new Map([
+  ["/opt/google/chrome/google-chrome", "/opt/google/chrome/chrome"],
+  ["/usr/bin/chromium", "/usr/lib/chromium/chromium"],
+]);
 
 async function configuredChrome(): Promise<string> {
   try {
     if (!isAbsolute(chromePath)) throw new Error();
-    const binary = await realpath(chromePath);
-    if (!(await stat(binary)).isFile()) throw new Error();
+    const resolved = await realpath(chromePath);
+    const launcherTarget = packagedLaunchers.get(resolved);
+    const binary = launcherTarget ? await realpath(launcherTarget) : resolved;
     await access(binary, constants.X_OK);
-    return binary;
-  } catch {
-    throw new Stop("Set FLOW_IMAGES_CHROME to the absolute path of the Chrome executable (not a wrapper).");
-  }
+    const file = await open(binary, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK);
+    try {
+      const elf = Buffer.from([0x7f, 0x45, 0x4c, 0x46]);
+      const header = Buffer.alloc(elf.length);
+      if (!(await file.stat()).isFile() || (await file.read(header, 0, header.length, 0)).bytesRead !== header.length ||
+          !header.equals(elf)) throw new Error();
+
+      // Shared desktop Chromium strings identify the browser without executing it or relying on its filename.
+      // This is a configuration check, not proof that the binary came from a trusted vendor.
+      let missing = ["DevToolsActivePort\0", "remote-debugging-port\0", "chrome://settings/\0"].map(value => Buffer.from(value));
+      const overlap = Math.max(...missing.map(value => value.length)) - 1;
+      let tail = Buffer.alloc(0);
+      for await (const chunk of file.createReadStream({ start: elf.length, autoClose: false })) {
+        const bytes = Buffer.concat([tail, chunk]);
+        missing = missing.filter(value => !bytes.includes(value));
+        if (!missing.length) return binary;
+        tail = bytes.subarray(-overlap);
+      }
+    } finally { await file.close(); }
+  } catch { throw new Stop(chromePathError); }
+  throw new Stop(chromePathError);
 }
 
 export function matchesChromeFlags(args: string, expectedProfile: string, expectedPort: number, chromeExecutable: string): boolean {
