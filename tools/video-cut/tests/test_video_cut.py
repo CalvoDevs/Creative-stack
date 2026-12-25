@@ -1,0 +1,406 @@
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+from tempfile import TemporaryDirectory
+
+import opentimelineio as otio
+import pytest
+
+
+TOOL = Path(__file__).resolve().parents[1] / 'video-cut'
+SCRATCH = os.environ.get('TMPDIR', '/var/tmp')
+
+
+@pytest.fixture(scope='module')
+def clip():
+    with TemporaryDirectory(prefix='video-cut-tests-', dir=SCRATCH) as tmp:
+        source = Path(tmp) / "toma de Ana's.mp4"
+        subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-n', '-f', 'lavfi', '-i',
+                        'testsrc2=size=320x180:rate=30:duration=6', '-f', 'lavfi', '-i',
+                        "aevalsrc='0.25*sin(2*PI*440*t)*(between(t,0,0.8)+between(t,1.6,2.2)+"
+                        "between(t,2.3,2.5)+between(t,2.7,3.3)+between(t,4.4,5.9))':s=48000", '-t', '6', '-c:v', 'libx264',
+                        '-threads', '2', '-c:a', 'aac', str(source)], check=True)
+        yield source
+
+
+@pytest.fixture
+def lab(clip):
+    with TemporaryDirectory(prefix='video-cut-case-', dir=SCRATCH) as tmp:
+        home = Path(tmp)
+        ssh, rsync, whisper = (home / name for name in ('ssh.py', 'rsync.py', 'whisper.py'))
+        ssh.write_text('''import os, shlex, subprocess, sys
+if os.environ.get('WORKER_DOWN'): sys.exit(255)
+if sys.argv[1] == 'hostname': print(os.environ.get('SSH_HOSTNAME', 'fixture-worker'))
+else:
+    from pathlib import Path
+    os.environ['PATH'] = str(Path(__file__).parent) + os.pathsep + os.environ['PATH']
+    sys.exit(subprocess.run(shlex.split(sys.argv[1])).returncode)
+''')
+        hostname = home / 'hostname'
+        hostname.write_text('#!/bin/sh\nprintf "%s\\n" "${REMOTE_HOSTNAME:-fixture-worker}"\n')
+        hostname.chmod(0o700)
+        # Match a launcher that doesn't preserve the worker's working directory.
+        launch = home / 'flatpak-like'
+        launch.write_text('#!/bin/sh\ncd /\nexec "$@"\n')
+        launch.chmod(0o700)
+        rsync.write_text('''from pathlib import Path
+import shutil, sys
+assert '--delete' not in sys.argv
+with Path(__file__).with_name('transfers').open('a') as log: print('rsync', file=log)
+src, dest = (Path(x.removeprefix('fake:')) for x in sys.argv[-2:])
+shutil.copyfile(src, dest)
+''')
+        whisper.write_text('''import json, os, sys
+from pathlib import Path
+assert os.environ['HF_HUB_OFFLINE'] == '1'
+assert '--no_align' not in sys.argv
+assert sys.argv[sys.argv.index('--language') + 1] == 'es'
+a = Path(sys.argv[1]); assert a.is_absolute() and a.is_file()
+d = Path(sys.argv[sys.argv.index('--output_dir') + 1])
+segments = [{'start': s, 'end': e, 'text': t, 'words':
+             [{'start': s + i*(e-s)/len(t.split()), 'end': s + (i+1)*(e-s)/len(t.split()), 'word': w}
+              for i,w in enumerate(t.split())]}
+            for s,e,t in [(0.0, 0.8, 'Inicio aquí'), (1.6, 2.2, 'Frase otra vez'),
+                          (2.3, 2.5, 'eh'), (2.7, 3.3, 'Frase otra vez'), (4.4, 5.9, 'Sigue aquí')]]
+if os.environ.get('TRANSCRIPT_JSON'):
+    segments = json.loads(os.environ['TRANSCRIPT_JSON'])
+(d / (a.stem + '.json')).write_text(json.dumps({'segments': segments}))
+(d / (a.stem + '.srt')).write_text('1\\n00:00:00,000 --> 00:00:00,800\\nInicio aquí\\n', encoding='utf-8')
+''')
+        config = home / 'config.json'
+        vm = home / 'vm'
+        worker = home / "worker's jobs"
+        local_media = home / 'local-media'
+        local_media.write_text('#!/bin/sh\nprintf "%s\\n" "$1" >> "$(dirname "$0")/local-media.log"\nexec "$@"\n')
+        local_media.chmod(0o700)
+        cfg = {'job_root': str(vm), 'worker_job_root': str(worker), 'worker_hostname': 'fixture-worker',
+               'worker_ssh': [sys.executable, str(ssh)], 'worker_rsync': [sys.executable, str(rsync)],
+               'worker_rsync_host': 'fake', 'worker_ffmpeg': [str(launch), 'ffmpeg'],
+               'worker_ffprobe': [str(launch), 'ffprobe'],
+               'vm_ffmpeg': [str(local_media), 'ffmpeg'], 'vm_ffprobe': [str(local_media), 'ffprobe'],
+               'worker_encoder': 'libx264', 'vm_encoder': 'libx264',
+               'worker_whisperx': [sys.executable, str(whisper)]}
+        config.write_text(json.dumps(cfg), encoding='utf-8')
+
+        def run(*args, env=None):
+            return subprocess.run([sys.executable, '-B', str(TOOL), '--config', str(config), '--json', *map(str, args)],
+                                  env={**os.environ, **(env or {})}, text=True, capture_output=True, timeout=60)
+
+        yield run, vm / 'demo', clip
+
+
+def success(result):
+    assert (result.returncode, result.stderr) == (0, '')
+    return json.loads(result.stdout)
+
+
+def failure(result, text):
+    assert (result.returncode, result.stdout, result.stderr) == (1, '', f'Error: {text}\n')
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def put(path, value):
+    path.write_text(json.dumps(value), encoding='utf-8')
+
+
+def source_to_proposal(run, source):
+    success(run('ingest', 'demo', source))
+    transcription = success(run('transcribe', 'demo'))
+    assert Path(transcription['srt']).is_file()
+    assert json.loads(Path(transcription['transcript']).read_text())['segments'][0]['words'][0]['start'] == 0
+    result = success(run('propose', 'demo'))
+    assert result['revision'] == 'v1'
+    return Path(result['cuts']), result
+
+
+def test_original_copy_unchanged(lab):
+    run, _, source = lab
+    original_mode = source.stat().st_mode
+    before = digest(source)
+    result = success(run('ingest', 'demo', source))
+    original = Path(result['original'])
+    assert original.parent.name == 'originals'
+    assert (result['sha256'], digest(original), digest(source)) == (before,) * 3
+    assert original.stat().st_mode & 0o222 == 0
+    assert source.stat().st_mode == original_mode
+    failure(run('ingest', 'demo', source), 'El trabajo ya tiene un original.')
+    assert digest(original) == before
+
+
+def test_worker_source_copy_unchanged(lab):
+    run, _, source = lab
+    before = digest(source)
+    failure(run('ingest', 'demo', f'dell:{source}'), 'Para un archivo del worker, usa ingest TRABAJO RUTA --from-worker (sin prefijo).')
+    result = success(run('ingest', 'demo', source, '--from-dell'))  # Retain the original spelling as an alias.
+    assert digest(Path(result['original'])) == digest(source) == before
+
+
+@pytest.mark.parametrize(('key', 'value', 'message'), [
+    ('worker_hostname', None, 'Falta configurar worker_hostname.'),
+    ('worker_hostname', 'two hosts', 'worker_hostname debe ser un hostname sin espacios.'),
+    ('vm_ffmpeg', [], 'vm_ffmpeg no puede estar vacío.'),
+    ('worker_ssh', 'ssh worker', 'worker_ssh debe ser una lista de argumentos de texto.'),
+    ('job_root', '', 'job_root debe ser una ruta no vacía.'),
+    ('worker_rsync_host', '-bad', 'worker_rsync_host debe ser un destino SSH sin ruta ni puerto.'),
+])
+def test_config_invalid_values_do_not_create_a_job(lab, key, value, message):
+    run, job, source = lab
+    root = job.parents[1]
+    path = root / 'config.json'
+    values = json.loads(path.read_text())
+    if value is None:
+        del values[key]
+    else:
+        values[key] = value
+    put(path, values)
+    before = set(root.iterdir())
+    failure(run('ingest', 'demo', source), message)
+    assert set(root.iterdir()) == before
+    assert not job.parent.exists()
+
+
+def test_config_worker_hostname_is_checked_before_and_during_remote_command(lab):
+    run, job, source = lab
+    root = job.parents[1]
+    path = root / 'config.json'
+    put(path, {**json.loads(path.read_text()), 'worker_hostname': 'another-worker'})
+    correct = {'SSH_HOSTNAME': 'another-worker', 'REMOTE_HOSTNAME': 'another-worker'}
+    wrong = 'SSH no identificó al worker con el hostname configurado.'
+    for env in ({**correct, 'SSH_HOSTNAME': 'other'}, {**correct, 'REMOTE_HOSTNAME': 'other'}):
+        failure(run('ingest', 'demo', source, '--from-worker', env=env), wrong)
+        assert not (root / 'transfers').exists()
+        assert not (job / 'originals').exists()
+    result = success(run('ingest', 'demo', source, '--from-worker', env=correct))
+    assert (root / 'transfers').read_text() == 'rsync\n'
+    assert Path(result['original']).parents[1] == job
+    assert result['sha256'] == digest(source)
+
+
+def test_config_uses_local_media_commands(lab):
+    run, job, source = lab
+    log = job.parents[1] / 'local-media.log'
+    source_to_proposal(run, source)
+    assert log.read_text().splitlines() == ['ffprobe', 'ffprobe', 'ffmpeg']
+    offline = {'WORKER_DOWN': '1'}
+    assert success(run('preview', 'demo', 'v1', env=offline))['host'] == 'VM'
+    success(run('approve', 'demo', 'v1'))
+    assert success(run('render', 'demo', 'v1', env=offline))['host'] == 'VM'
+    assert log.read_text().splitlines() == ['ffprobe', 'ffprobe', 'ffmpeg', 'ffmpeg', 'ffprobe', 'ffmpeg', 'ffprobe']
+
+
+@pytest.mark.parametrize(('pairs', 'error'), [
+    ([(2, 3), (1, 2)], 'Los cortes deben estar ordenados.'),
+    ([(1, 3), (2, 4)], 'Los cortes no pueden solaparse.'),
+    ([(-1, 1)], 'Corte 1 fuera del vídeo o vacío.'),
+    ([(1, 1)], 'Corte 1 fuera del vídeo o vacío.'),
+    ([(1, 7)], 'Corte 1 fuera del vídeo o vacío.'),
+    ([(0, 3), (3, 6)], 'Los cortes no pueden eliminar todo el vídeo.'),
+    ([(5.99, 6)], 'Corte 1 fuera del vídeo o vacío.'),
+])
+def test_invalid_cuts_do_not_consume_revision(lab, pairs, error):
+    run, _, source = lab
+    path, _ = source_to_proposal(run, source)
+    draft = json.loads(path.read_text())
+    old = draft['cuts']
+    draft['cuts'] = [dict(id=i, start=a, end=b, kind='pausa') for i, (a, b) in enumerate(pairs, 1)]
+    put(path, draft)
+    before = path.read_bytes()
+    failure(run('propose', 'demo', '--apply'), error)
+    assert path.read_bytes() == before
+    draft['cuts'] = old
+    put(path, draft)
+    assert success(run('propose', 'demo', '--apply'))['revision'] == 'v2'
+
+
+def test_review_restore_approve_and_exports(lab):
+    run, _, source = lab
+    path, initial = source_to_proposal(run, source)
+    draft = json.loads(path.read_text())
+    assert {c['kind'] for c in draft['cuts']} == {'pausa', 'muletilla', 'retoma'}
+    assert 'Corte 1' in Path(initial['list']).read_text()
+    draft['cuts'] = [dict(id=3, start=1, end=2, kind='pausa'), dict(id=5, start=3, end=4, kind='pausa')]
+    put(path, draft)
+    revision = success(run('propose', 'demo', '--apply'))
+    keep = json.loads(Path(revision['keep']).read_text())
+    assert keep['keep_frames'] == [[0, 30], [60, 90], [120, 180]]
+    failure(run('render', 'demo', 'v2'), 'v2 no tiene una aprobación válida.')
+    failure(run('approve', 'demo', 'v2'), 'Primero genera la vista previa de v2.')
+    preview = success(run('preview', 'demo', 'v2'))
+    assert preview['host'] == 'worker'
+    assert media(Path(preview['video']))['video']['height'] == 720
+    approved = success(run('approve', 'demo', 'v2'))
+    assert (approved['revision'], approved['source_sha256']) == ('v2', digest(source))
+    failure(run('restore', 'demo', '999'), 'No existe el corte 999 en v2.')
+    restored = success(run('restore', 'demo', '3'))
+    assert restored['revision'] == 'v3'
+    assert json.loads(Path(restored['keep']).read_text())['keep_frames'] == [[0, 90], [120, 180]]
+    failure(run('render', 'demo', 'v3'), 'v3 no tiene una aprobación válida.')
+    final = success(run('render', 'demo', 'v2'))
+    assert final['host'] == 'worker'
+    check_export(final, 4, [0, 60, 120], source)
+    assert '00:00:02,400 --> 00:00:03,900' in Path(final['captions']).read_text()
+    assert digest(source) == approved['source_sha256']
+    p = subprocess.run([sys.executable, '-B', str(Path(__file__).with_name('check_live.py')),
+                        str(Path(final['video']).parents[2]), 'v2'], capture_output=True, text=True)
+    metrics = success(p)
+    assert (metrics['duration_s'], metrics['joins_s']) == (4.0, [1.0, 2.0])
+
+
+@pytest.mark.parametrize('target', ['source', 'revision'])
+def test_reject_changed_binding(lab, target):
+    run, _, source = lab
+    ingested = success(run('ingest', 'demo', source))
+    success(run('transcribe', 'demo'))
+    success(run('propose', 'demo'))
+    success(run('preview', 'demo', 'v1'))
+    success(run('approve', 'demo', 'v1'))
+    if target == 'source':
+        original = Path(ingested['original'])
+        original.chmod(0o600)
+        with original.open('ab') as f:
+            f.write(b'changed')
+        failure(run('render', 'demo', 'v1'), 'El original no coincide con su SHA-256.')
+    else:
+        # v1 remains the publicly named snapshot, not the mutable proposal.
+        snapshot = Path(ingested['original']).parents[1] / 'review' / 'v1' / 'revision.json'
+        doc = json.loads(snapshot.read_text())
+        doc['cuts'] = []
+        snapshot.chmod(0o600)  # Simulate an out-of-band change by the file owner.
+        put(snapshot, doc)
+        failure(run('render', 'demo', 'v1'), 'v1 no tiene una aprobación válida.')
+
+
+def test_worker_offline_waits_or_renders_locally(lab):
+    run, _, source = lab
+    success(run('ingest', 'demo', source))
+    offline = {'WORKER_DOWN': '1'}
+    failure(run('transcribe', 'demo', env=offline), 'El worker no está disponible. La transcripción espera a que vuelva.')
+    failure(run('propose', 'demo'), 'Falta la transcripción. Ejecuta transcribe primero.')
+    success(run('transcribe', 'demo'))
+    revision = success(run('propose', 'demo'))
+    preview = success(run('preview', 'demo', revision['revision'], env=offline))
+    assert preview['host'] == 'VM'
+    success(run('approve', 'demo', revision['revision']))
+    failure(run('render', 'demo', revision['revision'], env={'SSH_HOSTNAME': 'other'}),
+            'SSH no identificó al worker con el hostname configurado.')
+    final = success(run('render', 'demo', revision['revision'], env=offline))
+    assert final['host'] == 'VM'
+    kept = json.loads(Path(revision['keep']).read_text())['keep_frames']
+    check_export(final, sum(b-a for a, b in kept)/30, [a for a, _ in kept], source)
+
+
+def timed_segment(start, end, text):
+    tokens = text.split()
+    duration = (end-start)/len(tokens)
+    return {'start': start, 'end': end, 'text': text, 'words': [
+        {'start': start+i*duration, 'end': start+(i+1)*duration, 'word': w} for i, w in enumerate(tokens)]}
+
+
+def proposed_with_audio(lab, duration, audio_end, voiced, segments, config=None):
+    run, job, _ = lab
+    if config:
+        path = job.parents[1] / 'config.json'
+        put(path, {**json.loads(path.read_text()), **config})
+    source = job.parents[1] / 'audio-pilot.mp4'
+    gates = '+'.join(f'between(t,{start},{end})' for start, end in voiced)
+    subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-n', '-f', 'lavfi', '-i',
+                    f'color=s=160x90:r=30:d={duration}', '-f', 'lavfi', '-i',
+                    f"aevalsrc='0.25*sin(2*PI*440*t)*({gates})':s=48000:d={audio_end}",
+                    '-c:v', 'libx264', '-threads', '2', '-c:a', 'aac', str(source)], check=True)
+    success(run('ingest', 'demo', source))
+    success(run('transcribe', 'demo', env={'TRANSCRIPT_JSON': json.dumps(segments)}))
+    result = success(run('propose', 'demo'))
+    return json.loads(Path(result['cuts']).read_text())['cuts'], Path(result['list']).read_text()
+
+
+def test_live_proposal_shape(lab):
+    segments = [timed_segment(0, 4.64, 'Hoy quiero mostrar cómo preparo todo antes de trabajar.'),
+                timed_segment(7.14, 10.34, 'Lo primero que hago es revisar la memoria disponible'),
+                timed_segment(10.74, 14.74, 'Lo primero que hago es revisar la memoria disponible antes de empezar.'),
+                timed_segment(17.74, 23.18, 'Eh, bueno, este, después abro el proyecto y leo las tareas pendientes.'),
+                timed_segment(23.68, 27.60, 'Con eso ya puedo trabajar tranquilo. Gracias por mirar.')]
+    filler = segments[3]['words']
+    filler[0].update(start=14.516, end=18.279)
+    filler[1].update(start=18.30, end=18.59)
+    filler[2].update(start=18.61, end=19.08)
+    # Give the retained words a calibrated interval after the fillers.
+    segments[3]['words'][3:] = timed_segment(19.20, 23.18, 'después abro el proyecto y leo las tareas pendientes.')['words']
+    retained = segments[0]['words'] + segments[2]['words'] + segments[3]['words'][3:] + segments[4]['words']
+    # WhisperX may put the two takes into one segment with no terminal punctuation between them.
+    segments[1]['words'].extend(segments.pop(2)['words'])
+    cuts, summary = proposed_with_audio(lab, 30.67, 29.40,
+        [(0, 4.64), (7.14, 10.34), (10.74, 14.74), (17.74, 23.18), (23.68, 27.60)], segments)
+    assert [(c['start'], c['end']) for c in cuts] == [
+        pytest.approx((4.84, 6.94), abs=0.25), pytest.approx((7.14, 10.34), abs=0.25),
+        pytest.approx((15.14, 19.10), abs=0.25), pytest.approx((28.0, 30.67), abs=0.25)]
+    assert all(c['end'] <= w['start'] + 1e-8 or c['start'] >= w['end'] - 1e-8 for c in cuts for w in retained)
+    assert [c['id'] for c in cuts] == [1, 2, 3, 4]
+    assert 'pausa larga' in summary and 'frase repetida' in summary and 'muletilla' in summary
+    assert 'Eh, bueno, este,' in summary and 'Lo primero que hago es revisar la memoria disponible' in summary
+    assert all(c['reason'] and isinstance(c['words'], str) for c in cuts)
+    print(summary)
+    # Regeneration is allowed for a job already reviewed; its old snapshot stays addressable.
+    run, job, _ = lab
+    old = job / 'review/v1/cortes.txt'
+    original = old.read_bytes()
+    failure(run('propose', 'demo', '--apply', '--refresh'), 'Usa --apply o --refresh, no ambos.')
+    renewed = success(run('propose', 'demo', '--refresh'))
+    assert renewed['revision'] == 'v2' and old.read_bytes() == original
+    assert json.loads(Path(renewed['cuts']).read_text())['cuts'] == cuts
+
+
+def test_conversational_words_and_short_pauses_are_kept(lab):
+    segments = [timed_segment(0, 2.2, 'Este servidor tiene un disco bueno de repuesto.'),
+                timed_segment(2.67, 3.1, 'Sí.'), timed_segment(3.54, 3.98, 'Sí.')]
+    cuts, summary = proposed_with_audio(lab, 4.0, 4.0, [(0, 2.2), (2.67, 3.1), (3.54, 3.98)], segments)
+    assert cuts == [] and 'Sin cortes.' in summary
+
+
+def test_clean_clip_yields_no_cuts(lab):
+    cuts, summary = proposed_with_audio(lab, 3, 3, [(0, 3)],
+                                      [timed_segment(0, 3, 'Profundamente tranquila, reviso el proyecto con calma.')])
+    assert cuts == [] and 'Sin cortes.' in summary
+
+
+def test_configurable_join_gap(lab):
+    segments = [timed_segment(0, 1, 'Una frase.'), timed_segment(3, 4, 'Otra frase.')]
+    cuts, _ = proposed_with_audio(lab, 4, 4, [(0, 1), (3, 4)], segments, {'join_gap_seconds': 1.0})
+    assert [(c['start'], c['end']) for c in cuts] == [pytest.approx((1.5, 2.5), abs=0.05)]
+
+
+def test_launcher_uses_its_venv_through_symlink(lab):
+    _, job, _ = lab
+    symlink = job.parents[1] / 'video-cut'
+    symlink.symlink_to(TOOL)
+    p = subprocess.run([str(symlink), '--help'], env={'PATH': f'{Path(sys.executable).parent}:/usr/bin:/bin', 'LANG': 'C.UTF-8'},
+                       text=True, capture_output=True)
+    assert (p.returncode, p.stderr) == (0, '')
+    assert 'ingest' in p.stdout
+
+
+def media(path):
+    p = subprocess.run(['ffprobe', '-v', 'error', '-show_streams', '-of', 'json', str(path)],
+                       check=True, text=True, capture_output=True)
+    return {x['codec_type']: x for x in json.loads(p.stdout)['streams']}
+
+
+def check_export(result, duration, starts, source):
+    streams = media(result['video'])
+    assert streams['video']['codec_name'] == 'h264'
+    assert streams['audio']['codec_name'] == 'aac'
+    assert abs(float(streams['video']['duration']) - duration) < 0.034
+    assert abs(float(streams['video']['duration']) - float(streams['audio']['duration'])) < 0.034
+    assert Path(result['captions']).is_file()
+    timeline = otio.adapters.read_from_file(result['timeline'])
+    assert [track.kind for track in timeline.tracks] == ['Video', 'Audio']
+    for track in timeline.tracks:
+        assert [c.source_range.start_time.value for c in track] == starts
+        assert abs(track.duration().to_seconds() - duration) < 1e-8
+        assert all(c.media_reference.target_url.endswith('/originals/source.mp4') for c in track)
+        assert source.is_file()

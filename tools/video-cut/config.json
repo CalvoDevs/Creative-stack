@@ -1,0 +1,12 @@
+{
+  "vm_encoder": "h264_nvenc",
+  "worker_encoder": "libx264",
+  "worker_whisperx_flags": [],
+  "join_gap_seconds": 0.4,
+  "vm_ffmpeg": [
+    "ffmpeg"
+  ],
+  "vm_ffprobe": [
+    "ffprobe"
+  ]
+}
