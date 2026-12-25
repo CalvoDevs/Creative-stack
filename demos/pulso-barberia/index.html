@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171025">
+<title>Pulso — Barbería</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23171025'/%3E%3Cpath fill='%23e0fa69' d='M2 25 12 7h5L7 25zm9 0L21 7h5L16 25zm9 0L30 7v9l-5 9z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="pulso.css">
+<script defer src="calendar.js"></script>
+<script defer src="motion.js"></script>
+</head>
+<body id="inicio">
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<header class="mast shell">
+  <a class="brand" href="#inicio" aria-label="Pulso, inicio"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 25 12 7h5L7 25zm9 0L21 7h5L16 25zm9 0L30 7v9l-5 9z"/></svg> PULSO</a>
+  <nav aria-label="Principal"><a href="#oficio">El oficio</a><a href="#agenda">Calculá tu fecha <span aria-hidden="true">↗</span></a></nav>
+</header>
+<main id="contenido" tabindex="-1">
+  <section class="hero" aria-labelledby="titulo">
+    <div class="hero-word" aria-hidden="true">PULSO</div>
+    <div class="hero-halo" aria-hidden="true"></div>
+    <div class="hero-art" aria-hidden="true"><img src="hero.png" alt="" fetchpriority="high" width="1300" height="1060"></div>
+    <div class="hero-inner shell">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="pip"></span> BARBERÍA / CORTE &amp; BARBA</p>
+        <h1 id="titulo">Cada línea<br>cuenta<span>.</span></h1>
+        <p class="lede">Un degradé que sigue la forma de tu cabeza. Una barba con el contorno justo.</p>
+        <a class="button acid" href="#agenda">Calculá tu próximo corte <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="hero-foot"><a href="#oficio"><span class="circ" aria-hidden="true">↓</span> Bajá a ver el oficio</a><span class="spec-label">FIG. 01 <span></span> MÁQUINA DE CORTE</span></div>
+    </div>
+  </section>
+  <section id="oficio" class="tour" aria-labelledby="oficio-titulo">
+    <div class="tour-pin">
+      <div class="tour-inner shell">
+        <div class="section-bar"><span><b>01</b> / EL OFICIO</span><span class="tour-note">ANATOMÍA DE UN CORTE</span></div>
+        <div class="tour-visual" aria-hidden="true">
+          <span class="visual-number">03</span>
+          <div class="crosshair"></div>
+          <img class="tour-still" src="despiece.png" alt="" width="1300" height="1060" loading="lazy">
+          <div class="tour-canvas"></div>
+          <div class="leader"><i></i><span>CUERPO</span></div>
+        </div>
+        <div class="tour-copy">
+          <h2 id="oficio-titulo" class="sr-only">El oficio: anatomía de un corte</h2>
+          <span class="tour-count" aria-hidden="true">01 / 03</span>
+          <ol class="chapters">
+            <li data-part="CUERPO"><h3>La forma.</h3><p>Antes de prender la máquina, mirá cómo cae el pelo. Los remolinos y la forma de la cabeza te dicen dónde dejar peso.</p></li>
+            <li data-part="PALANCA"><h3>La transición.</h3><p>La palanca cambia la longitud entre dos alturas de peine. Sirve para borrar el escalón sin subir todo el degradé.</p></li>
+            <li data-part="CUCHILLA"><h3>El contorno.</h3><p>Al final, el filo define la patilla y limpia la nuca. En la barba, seguí la línea de la mandíbula para decidir dónde recortar.</p></li>
+          </ol>
+          <div class="tour-progress" aria-hidden="true"><span></span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section id="agenda" class="planner" aria-labelledby="agenda-titulo">
+    <div class="shell planner-inner">
+      <div class="section-bar"><span><b>02</b> / ENTRE CORTES</span><span>CALENDARIO PERSONAL</span></div>
+      <div class="planner-grid">
+        <div class="planner-intro"><p class="eyebrow"><span class="pip"></span> CALCULADORA DE FECHA</p><h2 id="agenda-titulo">¿Cuándo toca<br>el próximo?</h2><p>Elegí cuántas semanas querés dejar entre cortes. Sumamos ese tiempo a la fecha del último.</p></div>
+        <div class="ticket">
+          <form id="calendar" novalidate>
+            <div class="fields">
+              <div><label for="last">Último corte</label><input id="last" name="last" type="date" required min="1900-01-01" aria-describedby="feedback"></div>
+              <div><label for="weeks">Cada cuántas semanas</label><input id="weeks" name="weeks" type="number" inputmode="numeric" required min="1" max="52" step="1" placeholder="Ej.: 3" aria-describedby="feedback"></div>
+            </div>
+            <button class="button dark" type="submit" disabled>Calcular fecha <span aria-hidden="true">↗</span></button>
+            <p id="feedback" role="alert"></p>
+          </form>
+          <div class="result"><span class="eyebrow">FECHA ORIENTATIVA</span><output id="next" form="calendar" for="last weeks" aria-live="polite">Sin calcular</output><small>No es una reserva ni indica disponibilidad.</small></div>
+          <noscript><p>Activá JavaScript para calcular la fecha.</p></noscript>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="close" aria-labelledby="cierre-titulo">
+    <div class="close-art" aria-hidden="true"><img src="close.png" alt="" width="1300" height="1060" loading="lazy"></div>
+    <div class="shell close-inner">
+      <div class="section-bar"><span><b>03</b> / SALIDA</span><span>FIN DE LA SESIÓN</span></div>
+      <div class="close-copy"><h2 id="cierre-titulo">El próximo<br>es tuyo<span>.</span></h2><a class="button acid" href="#agenda">Elegí tu fecha <span aria-hidden="true">↗</span></a></div>
+    </div>
+  </section>
+</main>
+<footer class="shell footer"><span class="footer-brand">PULSO / BARBERÍA</span><small>Página de demostración</small><a href="#inicio">Volver arriba <span aria-hidden="true">↑</span></a></footer>
+</body>
+</html>
