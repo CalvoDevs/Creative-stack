@@ -1,40 +1,72 @@
 # Cómo editás un video
 
-Piloto 2D de 12 segundos, sin audio. El servidor conserva el original; la laptop transcribe, propone un corte y exporta después de que lo aprobás. La tira de fotogramas mantiene visible qué cambia y qué queda.
+Este piloto 2D de doce segundos cuenta qué pasa entre la toma y la exportación.
+Una cámara graba, un servidor guarda el original y una laptop representa la
+transcripción y la propuesta de corte. El rótulo «Aprobado» aparece antes del
+video final. Es un relato animado: en la herramienta real, el equipo remoto
+transcribe con WhisperX y el render puede correr en el equipo local o remoto.
+Para usarla, consultá [video-cut](../../tools/video-cut/README.md).
+
+## Mirar los planos y sus empalmes
+
+[![Seis cuadros con cámara, servidor, transcripción, corte, aprobación y video final.][cuadros]][cuadros]
+
+*Seis fotogramas extraídos del MP4, de izquierda a derecha y de arriba abajo.*
+
+- [MP4](output/video.mp4): H.264, 1920 × 1080, 30 fps, 360 cuadros, sin audio.
+- [Empalmes](output/empalmes.png): los cuadros anterior, intermedio y posterior
+  ayudan a ver qué se pierde o se mantiene al pasar de un plano al siguiente.
+- [Cierre](output/cierre.png): el rótulo del archivo a resolución completa.
+  En esta versión se separaron las siluetas de cámara y servidor, y se dejó
+  margen debajo del nombre del MP4.
+
+El video muestra el proceso con dibujos. No es evidencia de una grabación real
+editada ni de una línea de tiempo abierta en Kdenlive.
 
 ## Volver a renderizar
 
-Desde la raíz del repositorio:
+Desde la raíz, entrá en `demos/explicador-edicion`. Se usaron Node 26, Google
+Chrome del sistema, FFmpeg/ffprobe, Bubblewrap (`bwrap`) y DejaVu Sans. Antes
+de renderizar, comprobá que la columna `available` de `free -m` marque 2500 MiB
+o más y ejecutá un trabajo pesado por vez.
 
-```sh
-cd demos/explicador-edicion
-```
-
-Si falta `node_modules`, corré primero este bloque desde el directorio del piloto. Solo la instalación contacta al registro de npm. No usa tu perfil de npm ni ejecuta scripts de instalación.
+Si falta `node_modules`, este bloque instala lo fijado en el lockfile. Solo la
+instalación contacta al registro de npm. Usa una configuración y una caché
+separadas, sin scripts de instalación.
 
 ```sh
 (
   scratch=$(mktemp -d -p /var/tmp) || exit
   trap 'rm -r -- "$scratch"' EXIT
   env -i PATH="$PATH" HOME="$scratch" TMPDIR="$scratch" \
-    npm_config_cache="$scratch/npm" npm_config_userconfig="$scratch/user.npmrc" \
-    npm_config_globalconfig="$scratch/global.npmrc" npm_config_update_notifier=false \
+    npm_config_cache="$scratch/npm" \
+    npm_config_userconfig="$scratch/user.npmrc" \
+    npm_config_globalconfig="$scratch/global.npmrc" \
+    npm_config_update_notifier=false \
     npm ci --ignore-scripts --no-audit --no-fund
 )
 ```
 
-Ejecutá `node render.mjs` en ese directorio. Se usaron Node 26, Google Chrome del sistema, FFmpeg/ffprobe, Bubblewrap (`bwrap`) y la fuente local DejaVu Sans. El render requiere 2500 MB libres según la columna `available` de `free -m`. El script compila una página estática, abre Chrome headless con un perfil descartable y usa `Renderer` de Motion Canvas con un exportador PNG propio. El PNG integrado en Motion Canvas 3.17.2 envía los fotogramas al servidor de Vite por HMR; acá el exportador entrega el PNG por la tubería de depuración de Chrome. No se abre el editor ni se levanta un servidor. FFmpeg codifica después de que Chrome se cierra. Todo el render corre sin red y limpia sus temporales bajo `/var/tmp`.
+Corré `node render.mjs` desde el directorio del piloto. El script compila una
+página estática y abre Chrome headless en un perfil descartable. El exportador
+PNG propio entrega los fotogramas por la tubería de depuración de Chrome;
+el PNG integrado de Motion Canvas 3.17.2 los enviaría a Vite por HMR. No se
+abre el editor ni se levanta un servidor. FFmpeg codifica cuando Chrome ya
+cerró. El render corre sin red y limpia sus temporales bajo `/var/tmp`.
 
-- [Video MP4](output/video.mp4): H.264, 1920×1080, 30 fps, 360 fotogramas, sin pista de audio.
-- [Guion visual](output/storyboard.png): seis fotogramas del MP4, en orden de lectura.
-- [Empalmes](output/empalmes.png): antes, durante y después de cada cambio. El [cierre](output/cierre.png) muestra el rótulo a resolución completa.
+El lockfile fija Motion Canvas 3.17.2, Vite 5.4.21 y TypeScript 5.9.3. La
+auditoría original de npm informó tres avisos, incluido uno crítico que
+alcanza al servidor de Vite. Usá Vite solo para compilar la página estática
+sin red. No ejecutes ni expongas `vite dev`. Funcionó el binario de plataforma
+de esbuild sin habilitar su script de instalación.
 
-En esta versión la cámara tiene un objetivo lateral y el servidor tiene bandejas rectangulares. El nombre del archivo queda dentro del margen inferior del reproductor. El video representa el proceso con dibujos; no verifica la edición de una grabación real ni una línea de tiempo en Kdenlive.
+## Empezar otro explicador
 
-El lockfile fija Motion Canvas 3.17.2, Vite 5.4.21 y TypeScript 5.9.3. La auditoría original de `npm audit` informó tres avisos, incluido uno crítico que afecta al servidor de Vite (`vite dev`). Usá Vite solo para compilar la página estática sin red. No ejecutes ni expongas `vite dev`. No se necesitó habilitar el script de esbuild: funcionó el binario de plataforma instalado por `npm ci`.
+Copiá el directorio sin `node_modules` ni `output`. En `edition.ts`, `copy`
+contiene los textos y `boundaries` marca el comienzo de cada plano. Los dibujos
+cambian según el número de fotograma. Si ajustás la duración, actualizá el
+rango en `render-page.ts`, el recuento y la validación en `render.mjs` y los
+cuadros que se extraen para las hojas. Conservá `package-lock.json` para poder
+repetir la instalación.
 
-## Empezar otro video o deshacer el piloto
-
-Copiá el directorio sin `node_modules` ni `output`. Editá `edition.ts`: `copy` contiene los textos, `boundaries` marca el inicio de cada plano y los dibujos se animan según el número de fotograma. Si cambiás la duración, ajustá el rango en `render-page.ts`, el recuento y la validación en `render.mjs`, y los fotogramas de las hojas. Conservá `package-lock.json` para instalar las mismas versiones.
-
-El repositorio incluye `output/` para consultar el ejemplo sin renderizarlo. `node_modules/` queda fuera.
+[cuadros]: output/storyboard.png

@@ -19,7 +19,7 @@
    archivo exportado y mirá sus capturas: revisá texto, legibilidad y datos del
    fondo, además de metadatos. Etiquetá una ilustración de IA o una muestra
    sintética como tal.
-5. Actualizá la [tabla del README](../README.md#piezas), el
+5. Actualizá [Qué incluye](../README.md#qué-incluye) en el README, el
    [catálogo](catalogo.md) y, si cambia lo que se puede pedir, la
    [guía](guia.md). Agregá una entrada con fecha al
    [changelog](../CHANGELOG.md) para los cambios visibles. No cambies un estado
@@ -30,8 +30,8 @@
 Desde la raíz de la copia pública:
 
 ```sh
-python3 scripts/test_check.py
 python3 scripts/check.py
+python3 -m unittest scripts/test_check.py
 markdownlint-cli2 README.md CHANGELOG.md THIRD-PARTY.md 'docs/*.md'
 ```
 
@@ -43,8 +43,12 @@ ni inspecciona metadatos de binarios: revisalos por separado. Para enlaces a
 secciones usa encabezados Markdown y anclas HTML, y no lee enlaces de ejemplo
 dentro de bloques de código. Ejecutalo desde la raíz y en una copia limpia:
 excluye dependencias y cachés de desarrollo, no reemplaza la revisión de lo que
-se va a publicar. MD013 se desactiva en los bloques de tablas y referencias del
-catálogo, y en las tablas de piezas y avisos, por los enlaces y columnas largos.
+se va a publicar. Si cambiás el README, corré también `readme_lint.py` con
+`--register calvodev` desde el kit de
+[Post-GitHub](https://github.com/CalvoDevs/post-github). El README admite el
+HTML acotado de la portada, las insignias y las figuras. La longitud de línea
+se relaja ahí y en las tablas largas de avisos y catálogo; el resto de Markdown
+se sigue comprobando.
 
 Corré las pruebas de la pieza que cambió según su README. Si tocás el workflow,
 comprobá que su YAML se pueda leer, que no pida secretos ni permisos de
@@ -60,9 +64,11 @@ selección:
 .venv/bin/python -B -m pytest -p no:cacheprovider tests/test_video_cut.py -k test_config_
 ```
 
-Revisá también cada orden nueva del README contra sus archivos o la ayuda de la
-herramienta. Si la publicación está autorizada, mirá el README resultante en
-móvil y escritorio, en tema claro y oscuro, y probá el índice.
+Probá cada orden nueva del README en una copia descartable. Para un cambio
+visual, revisá las imágenes al ancho de lectura en claro, oscuro y a 390 px.
+Comprobá los enlaces externos aparte: el verificador local no hace pedidos a
+la red. Una vez autorizada la publicación, repetí la comprobación del índice
+y de las imágenes en el README real de GitHub.
 
 ## Qué nunca subir
 

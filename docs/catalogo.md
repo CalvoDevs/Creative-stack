@@ -1,8 +1,12 @@
 # Catálogo de herramientas creativas
 
-Para pedir un trabajo, usá la [guía](guia.md). Este catálogo explica qué se
-incorpora y por qué. **Integrar** puede significar publicar código, recomendar
-un proyecto aparte o habilitarlo solo para un caso; **adaptar** usa una idea sin
+Para redactar un pedido, usá la [guía](guia.md). Consultá este catálogo cuando
+tengas que elegir qué instalar: un conector como `flow-images` necesita una
+cuenta configurada, una demo como Pulso se puede abrir directamente y una
+referencia como Archify no agrega nada a tu instalación.
+
+**Integrar** puede significar publicar código, recomendar un proyecto aparte
+o habilitarlo solo para un caso; **adaptar** usa una idea sin
 copiar el paquete; **aplazar** espera un proyecto que lo necesite; **descartar**
 lo deja fuera de esta ruta. Un enlace a la fuente no implica que la herramienta
 venga instalada ni que se haya probado de punta a punta.
@@ -13,7 +17,7 @@ venga instalada ni que se haya probado de punta a punta.
 
 | Herramienta | Veredicto | Motivo y alcance |
 | --- | --- | --- |
-| [Google Flow](https://flow.google.com/) y [flow-images](../tools/flow-images/README.md) | Integrar el conector reducido | Generó y guardó las cuatro imágenes del repo en una pasada cada una. Solo imágenes, con cotización visible de 0 créditos y aprobación previa. Automatizar pone en riesgo la cuenta. |
+| [Google Flow](https://flow.google.com/) y [flow-images](../tools/flow-images/README.md) | Integrar el conector reducido | Se usó para generar y guardar las ilustraciones; ver la [procedencia del arte](../assets/README.md). El conector pide una imagen por vez y exige cotización visible de 0 créditos y aprobación previa. Automatizar pone en riesgo la cuenta. |
 | [Flow manual](https://support.google.com/flow/answer/16729550?hl=en) | Integrar como opción | Si no hay conector, se puede usar un texto listo para pegar y revisar el costo en la interfaz. |
 | [GTAI-1/flow-mcp](https://github.com/GTAI-1/flow-mcp) y [Gemini API](https://ai.google.dev/gemini-api/docs) | Aplazar su uso directo | El MCP original abarca más acciones; la API tiene condiciones y costos propios. Ninguno se usa como reemplazo automático. |
 | Descripciones de movimiento y estilo | Adaptar | Una imagen fija muestra un instante; una secuencia describe cambios en el tiempo. La [guía de Flow][guía-flow] tiene ejemplos originales, no un catálogo de comandos. |
@@ -91,7 +95,7 @@ venga instalada ni que se haya probado de punta a punta.
 
 | Herramienta | Veredicto | Motivo y alcance |
 | --- | --- | --- |
-| [Blender](https://www.blender.org/) | Integrar | Para modelos terminados, materiales y cámaras. La [receta](../recipes/3d/README.md) incluye una comprobación con imágenes y un GLB sencillo; no incluye los binarios. |
+| [Documentación de Blender](https://docs.blender.org/) | Integrar | Para modelos terminados, materiales y cámaras. La [receta](../recipes/3d/README.md) incluye una comprobación con imágenes y un GLB sencillo; no incluye los binarios. |
 | [Bob](https://github.com/bndrwe/bob/releases/tag/v1.2.1) en CPU | Integrar para piezas simples | En pruebas con geometría sencilla produjo una imagen y un GLB. Guardá escenas y archivos de trabajo fuera del repo. |
 | [Sculta](https://github.com/wrong-nebula/sculta) | Aplazar | Reevaluar si necesitás un STEP o documentación con medidas para fabricación. |
 
@@ -134,8 +138,8 @@ venga instalada ni que se haya probado de punta a punta.
 
 <!-- markdownlint-enable MD013 -->
 
-Las guías de SEO y de rediseño ya se aplicaron de forma parcial a una página
-pública, sin inicio de sesión. Se pudieron observar metadatos, sitemap,
-desplazamiento horizontal y foco con teclado. No se comprobó la indexación real,
-el uso con lector de pantalla ni el CLS. La próxima prueba de edición pendiente
-es una grabación real y su línea de tiempo en Kdenlive.
+En una revisión pública de la [Wiki de CalvoDev](https://wiki.rdktech.us/),
+el 25 de diciembre de 2026 se observaron metadatos y sitemap sin iniciar
+sesión. Se comprobó el ancho de la página y los primeros pasos del foco con
+teclado; el aviso de cookies ocupaba parte de la pantalla angosta. No se
+midieron CLS ni indexación real, ni se usó un lector de pantalla.

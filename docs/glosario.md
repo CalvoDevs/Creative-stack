@@ -1,5 +1,9 @@
 # Glosario
 
+Si ya sabés qué querés entregar, la [guía de pedidos](guia.md) explica cómo
+describirlo. Acá podés consultar los términos que aparecen en las guías y los
+archivos de ejemplo.
+
 ## Lo que podés pedir
 
 - **Imagen fija:** una ilustración o portada, con un encuadre y un tamaño para
@@ -20,8 +24,9 @@
 - **Skill:** carpeta de instrucciones que un asistente puede cargar. No instala
   por sí sola programas ni cuentas.
 - **MCP:** protocolo para que un asistente pueda llamar a una herramienta.
-  `flow-images` usa MCP para exponer acciones de estado, envío y consulta del
-  resultado.
+  En `flow-images`, el conector permite consultar si está listo, enviar una
+  imagen y preguntar si ese mismo trabajo terminó. La cuenta y la sesión de
+  Flow se configuran aparte.
 - **Motor de render:** programa que dibuja los fotogramas. Motion Canvas dibuja
   las demos animadas de este repo.
 - **FFmpeg y ffprobe:** programas para procesar video y audio e inspeccionar sus
@@ -42,8 +47,11 @@
   resultado en un formato de entrega.
 - **MP4:** contenedor para distribuir video. **GIF:** formato que puede mostrar
   una animación corta en bucle.
-- **SRT:** texto con subtítulos y marcas de tiempo. **OTIO:** archivo para
-  intercambiar líneas de tiempo de edición.
+- **SRT:** archivo de texto con subtítulos y marcas de tiempo. Podés revisarlo
+  sin abrir un editor de video.
+- **OTIO (OpenTimelineIO):** formato de intercambio de líneas de tiempo. En
+  `video-cut` indica qué tramos usar y apunta a una copia del original; no
+  incluye el video ni es un proyecto nativo de Kdenlive.
 - **GLB:** archivo binario glTF que puede reunir un modelo 3D, materiales y
   texturas.
 - **B-roll:** planos de apoyo que ilustran lo que se dice. Acá se revisan sus

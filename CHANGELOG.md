@@ -1,6 +1,18 @@
 # Cambios
 
-## 2026-12-25
+## 2026-12-25 · Actualización de documentación y portada
+
+- Reescribe el README en español con el formato de CalvoDev: cabecera,
+  recorrido ilustrado, ejemplos, instalación por pieza y alcance de las
+  pruebas. Alinea las guías y los manuales de las demos con esa entrada.
+- Incorpora siete ilustraciones pop art y una portada nueva en GIF. El WebP
+  conserva el primer fotograma para consultar sin movimiento; la portada ya
+  no tiene versión MP4. El explicador conserva su video por separado.
+- Añade el diagrama de trabajo en claro y oscuro y sus fuentes editables.
+- Verificación local: `scripts/check.py` pasó y la suite del verificador dio
+  9 pruebas OK con Python 3.13.
+
+## 2026-12-25 · Primera edición
 
 - Primera edición de Creative-stack: guía en español y catálogo de herramientas
   creativas.

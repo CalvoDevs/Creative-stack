@@ -1,0 +1,33 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Del pedido a la entrega",
+    "output": "flujo.html",
+    "locale": "es",
+    "animation": "none",
+    "feedback_links": false,
+    "quality_profile": "standard",
+    "legend": { "mode": "hidden" }
+  },
+  "lanes": [
+    { "id": "entrada", "label": "Pedido" },
+    { "id": "produccion", "label": "Trabajo" },
+    { "id": "salida", "label": "Entrega" }
+  ],
+  "nodes": [
+    { "id": "idea", "lane": "entrada", "col": 0, "type": "frontend", "label": "Idea y material", "width": 132 },
+    { "id": "ruta", "lane": "entrada", "col": 1, "type": "frontend", "label": "Elegir ruta", "width": 144 },
+    { "id": "permiso", "lane": "produccion", "col": 1, "type": "security", "label": "Confirmar permisos", "width": 144 },
+    { "id": "muestra", "lane": "produccion", "col": 0, "type": "frontend", "label": "Preparar muestra", "width": 132 },
+    { "id": "revision", "lane": "salida", "col": 0, "type": "backend", "label": "Revisar resultado", "width": 132 },
+    { "id": "entrega", "lane": "salida", "col": 1, "type": "frontend", "label": "Entregar", "width": 144 }
+  ],
+  "edges": [
+    { "from": "idea", "to": "ruta", "role": "main" },
+    { "from": "ruta", "to": "permiso", "role": "main", "fromSide": "bottom", "toSide": "top" },
+    { "from": "permiso", "to": "muestra", "role": "main", "fromSide": "left", "toSide": "right" },
+    { "from": "muestra", "to": "revision", "role": "main", "fromSide": "bottom", "toSide": "top" },
+    { "from": "revision", "to": "entrega", "role": "main" }
+  ]
+}

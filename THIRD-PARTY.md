@@ -16,6 +16,8 @@ contenido.
 | Ideas adaptadas de Cloudflare Security Audit Skill, Claude SEO, Hallmark, Unslop Anything y las skills de Emil Kowalski | MIT, con sus avisos de origen | [Textos y titulares originales](skills/creative-studio/THIRD-PARTY-NOTICES.md#mit). No se distribuyen los paquetes. |
 | Three.js en Pulso Barbería | MIT, con su aviso de origen | [Licencia de Three.js incluida con la demo](demos/pulso-barberia/THREE-LICENSE.txt). |
 | Barlow y Space Grotesk en Pulso Barbería | SIL Open Font License 1.1 | [Aviso de Barlow](demos/pulso-barberia/BARLOW-OFL.txt) y [aviso de Space Grotesk](demos/pulso-barberia/SPACE-OFL.txt). |
+| Trazados de Noto Sans Condensed Bold en la portada | SIL Open Font License 1.1 | [Aviso de Noto Sans](demos/portada/OFL-Noto.txt). |
+| Trazado del diagrama exportado con Archify | Apache-2.0 para el exportador; avisos de origen en los SVG | [Archify, revisión fijada](https://github.com/tt-a1i/archify/tree/d6b0f71f25a3337ed2fcd09c973cacf67be7baba) y [fuentes y exportaciones del flujo](assets/README.md#diagrama-del-flujo). |
 
 <!-- markdownlint-enable MD013 -->
 
@@ -26,6 +28,7 @@ Bob; no incluye esos binarios. Las dependencias que se instalan por separado
 conservan sus propios términos; la licencia de la raíz no los reemplaza.
 
 Las [ilustraciones](assets/README.md) se generaron con IA en Google Flow. La
-portada animada parte de una de esas imágenes y se exportó con Motion Canvas. No
-se incluyen las indicaciones ni los recursos del sitio que inspiró la guía
-cinematográfica.
+portada animada parte de una de esas imágenes y se exportó con
+[Motion Canvas](https://motioncanvas.io/). La guía cinematográfica acredita a
+[Mario Ortiz Valenzuela](https://www.youtube.com/watch?v=TAOh0HiG_1s); no
+redistribuye sus indicaciones, textos ni recursos visuales.

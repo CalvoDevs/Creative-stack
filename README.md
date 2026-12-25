@@ -1,242 +1,402 @@
-# Creative-stack
+<!-- markdownlint-configure-file {"MD013": false, "MD041": false, "MD033": {"allowed_elements": ["a", "b", "br", "div", "h1", "img", "p", "picture", "source", "sub"]}} -->
+<div align="center">
+  <img src="assets/portada.gif" width="100%" alt="Creative Stack: collage amarillo y fucsia con un rostro de perfil del que saltan una cámara, unas tijeras y una ventana de navegador.">
+  <br>
+  <sub>Collage generado con IA en Google Flow y animado en Motion Canvas. GIF mudo de cinco segundos. <a href="assets/portada.webp">Ver la portada fija</a>.</sub>
+  <h1>Creative-stack</h1>
+  <b>Guías, herramientas y demos en español para crear imágenes, videos, sitios web y modelos 3D con asistentes de IA.</b>
+  <br>
+  Leé las guías y probá las demos sin conectar cuentas. Instalá solo la pieza que necesites.
+  <br><br>
+  <a href="CHANGELOG.md"><img alt="Cambios de Creative-stack" src="https://img.shields.io/badge/Proyecto-Cambios-2563eb?style=for-the-badge&amp;labelColor=050b1a"></a>
+  <a href="#qué-incluye"><img alt="Python: verificador y video-cut" src="https://img.shields.io/badge/Stack-Python-3b82f6?style=for-the-badge&amp;labelColor=050b1a&amp;logo=python&amp;logoColor=white"></a>
+  <a href="#qué-incluye"><img alt="Node.js: conector de Flow y animaciones" src="https://img.shields.io/badge/Stack-Node.js-2563eb?style=for-the-badge&amp;labelColor=050b1a&amp;logo=nodedotjs&amp;logoColor=white"></a>
+  <a href="#licencia"><img alt="MIT para el trabajo original, con excepciones" src="https://img.shields.io/badge/Licencia-MIT-22d3ee?style=for-the-badge&amp;labelColor=050b1a"></a>
+  <br>
+  <a href="https://discord.gg/gbRjqCsv7"><img alt="Discord de CalvoDev" src="https://img.shields.io/badge/Discord-CalvoDev-5865F2?style=for-the-badge&amp;labelColor=050b1a&amp;logo=discord&amp;logoColor=white"></a>
+  <a href="https://www.youtube.com/@Calvo-Dev"><img alt="Canal de YouTube: @Calvo-Dev" src="https://img.shields.io/badge/YouTube-%40Calvo--Dev-FF0000?style=for-the-badge&amp;labelColor=050b1a&amp;logo=youtube&amp;logoColor=white"></a>
+  <a href="https://wiki.rdktech.us/"><img alt="Wiki pública de CalvoDev" src="https://img.shields.io/badge/Wiki-CalvoDev-22d3ee?style=for-the-badge&amp;labelColor=050b1a&amp;logo=readthedocs&amp;logoColor=white"></a>
+  <br><br>
+  <a href="#cómo-usarlo"><b>Probá una demo</b></a> ·
+  <a href="#instalación">Instalación</a> ·
+  <a href="docs/guia.md">Guía de pedidos</a>
+</div>
 
-![Mesa con cámara, película y esfera 3D bajo una lámpara; aparecen rótulos.](assets/portada.gif)
+---
 
-*Animación muda de 7,2 segundos de una imagen generada con IA.*
-[Ver el MP4](assets/portada.mp4).
+> [!IMPORTANT]
+> **25 de diciembre de 2026, Linux y Python 3.13:** verificador del árbol OK,
+> 9 pruebas. `video-cut` se probó ese día con voz sintética. Todavía falta
+> editar una grabación real y abrir la línea de tiempo en Kdenlive con una
+> persona. Automatizar Flow pone en riesgo la cuenta.
+> [Alcance de las pruebas](#pruebas-y-evidencia).
 
-**Guías para crear imágenes, editar videos, modelar en 3D y diseñar sitios.**
-
-**Índice:** [Qué es](#qué-es) · [Qué podés pedir](#qué-podés-pedir) ·
-[Piezas](#piezas) · [Imagen](#imagen) · [Video y edición](#video-y-edición) ·
-[3D](#3d) · [Páginas web y diseño](#páginas-web-y-diseño) · [Demos](#demos) ·
-[Instalación](#instalación) ·
-[Repositorios relacionados](#repositorios-relacionados) ·
-[Límites y riesgos](#límites-y-riesgos) · [Mantenimiento](#mantenimiento) ·
-[Créditos](#créditos) · [Licencia](#licencia)
+<p align="center">
+  <a href="#qué-es">Qué es</a> · <a href="#qué-hace">Qué hace</a> ·
+  <a href="#cómo-funciona">Cómo funciona</a> · <a href="#casos-de-uso">Casos de uso</a> ·
+  <a href="#cómo-usarlo">Cómo usarlo</a> · <a href="#por-qué-usarlo">Por qué usarlo</a> ·
+  <a href="#ventajas">Ventajas</a> · <a href="#límites-y-riesgos">Límites y riesgos</a> ·
+  <a href="#requisitos">Requisitos</a> · <a href="#instalación">Instalación</a> ·
+  <a href="#qué-incluye">Qué incluye</a> · <a href="#agradecimientos">Agradecimientos</a> ·
+  <a href="#licencia">Licencia</a>
+</p>
 
 ## Qué es
 
-Creative-stack reúne instrucciones para asistentes de IA, herramientas que podés
-instalar por separado y demos que podés abrir sin instalar nada. Si venís a
-crear, seguí la [guía de pedidos](docs/guia.md). Si venís a integrar una pieza,
-empezá por su carpeta y sus requisitos. No hay un instalador para todo el
-repositorio.
+Creative-stack es un taller que podés abrir por partes. Si tenés un dibujo para
+animar, una grabación para recortar o una página que querés probar en el celu,
+acá encontrás la guía que corresponde y, cuando hay un ejemplo hecho, el
+resultado para mirar. Podés leerlo aunque nunca hayas instalado una *skill*.
+Esa palabra significa que el asistente carga un archivo de instrucciones: la
+skill le indica qué herramienta elegir y qué revisar, pero no ejecuta esos
+programas ni te crea una cuenta.
 
-## Qué podés pedir
+<p align="center">
+  <img src="assets/estudio.webp" width="560" alt="Pulpo violeta con auriculares y anteojos de púas; sostiene una cámara, una claqueta, un aerosol, unas tijeras y otras herramientas.">
+  <br><sub>Ilustración de IA en Google Flow para la skill que orienta el pedido.</sub>
+</p>
 
-Empezá por [**creative-studio**](skills/creative-studio/SKILL.md). Contale qué
-querés obtener y qué material tenés. La skill elige la herramienta según el
-resultado: una imagen fija va a Flow, un explicador 2D a Motion Canvas y una
-grabación que ya existe a `video-cut`. Lee la guía de esa tarea, te dice qué va
-a hacer y pide los datos o permisos que falten. Para diseñar un sitio o analizar
-un video de referencia, conserva la ruta de diseño o de análisis, en vez de
-imponer otra herramienta.
+La entrada es [`creative-studio`](skills/creative-studio/SKILL.md). Podés decirle
+qué querés obtener y qué tenés a mano; no hace falta que nombres un programa.
+Si ya elegiste un editor o tu proyecto usa una guía de diseño, decíselo. La
+skill respeta ese punto de partida y evita instalar otro motor por defecto.
 
-> Generá una portada horizontal con una taza azul y dejá espacio para el título.
->
-> Editá mi grabación, recortá las repeticiones y mostrame el borrador con
-> subtítulos antes de exportar.
+## Qué hace
 
-La [guía](docs/guia.md) tiene más pedidos para copiar; el
-[glosario](docs/glosario.md) explica los nombres y formatos.
+### Crear una imagen fija
 
-## Piezas
+<p align="center">
+  <img src="assets/imagen.webp" width="560" alt="Seis bananas con anteojos en una cuadrícula: trama de cómic, rayado, papel rasgado, neón, aerosol y tinta corrida.">
+  <br><sub>Ilustración generada con IA en Google Flow; muestra estilos, no la interfaz del conector.</sub>
+</p>
 
-<!-- markdownlint-disable MD013 -->
+Contale al asistente dónde se va a usar la imagen. Para una miniatura importa
+que el objeto se reconozca en chico y que quede espacio para el texto.
+[`flow-images`](tools/flow-images/README.md) pide una imagen por vez
+al proyecto de Flow que configuraste y guarda el original. Si preferís usar
+Flow a mano, pedí la descripción lista para pegar y comprobá el costo vos.
+Si una imagen ya apareció pero no se guardó, recuperá ese original en vez de
+repetir el envío.
 
-| Pieza | Para qué sirve | Carpeta | Estado |
-| --- | --- | --- | --- |
-| `creative-studio` | Elige una ruta y sus comprobaciones. | [skills/creative-studio](skills/creative-studio/) | Probado: elección de rutas; cada tarea tiene su propia evidencia. |
-| `flow-images` | Genera y guarda una imagen por pedido en Flow. | [tools/flow-images](tools/flow-images/) | Probado: las cuatro imágenes del repositorio. |
-| `video-cut` | Propone cortes, arma subtítulos y exporta la revisión aprobada. | [tools/video-cut](tools/video-cut/) | Probado con muestra sintética en español. |
-| Demos de Motion Canvas | Animan una imagen fija o explican la edición en 2D. | [demos/portada](demos/portada/) y [demos/explicador-edicion](demos/explicador-edicion/) | Probado: hay dos exportaciones sin audio. |
-| Blender y Bob | Pruebas de modelado, imagen y exportación GLB. | [recipes/3d](recipes/3d/) | Probado con modelos sencillos. |
-| `cinematic-landing` y Pulso Barbería | Guía para páginas inmersivas y una página de ejemplo. | [skills/cinematic-landing](skills/cinematic-landing/) y [demos/pulso-barberia](demos/pulso-barberia/) | Probado en la demo, en un navegador de escritorio con dos anchos. |
-| `video-watcher` | Explica cómo analizar material autorizado con Watch. | [skills/video-watcher](skills/video-watcher/) | Solo guía aquí; el motor se instala aparte. |
-| Remotion y Three.js para video | Video de una interfaz React o ensayo de cámara 3D, respectivamente. | [Guía de animación](skills/creative-studio/references/animated-video.md) | Solo guía para video. |
+### Animar un dibujo o explicar un proceso
 
-<!-- markdownlint-enable MD013 -->
+<p align="center">
+  <img src="assets/animacion.webp" width="560" alt="Ocho gallos con botas, de distintos colores, corren hacia la derecha sobre una franja clara.">
+  <br><sub>Ilustración de IA en Google Flow: las poses dibujadas sugieren cómo cambia una carrera.</sub>
+</p>
 
-## Imagen
+Para un explicador 2D, la guía propone Motion Canvas. Antes de renderizar,
+revisá el orden de las escenas y una imagen de prueba. Ahí podés corregir un
+texto que no entra o pedir que un plano dure más. La portada de este repo
+parte de una imagen fija: se recortaron los objetos del collage y se animaron
+por separado. El [proyecto de portada](demos/portada/README.md) conserva la
+imagen de origen, las máscaras y los tiempos del bucle.
 
-![Mesa con cámara, película, una esfera y papeles bajo una lámpara encendida.](assets/portada.webp)
+<p align="center">
+  <a href="demos/portada/output/storyboard.png"><img src="assets/portada-storyboard.webp" width="680" alt="Nueve fotogramas en cuadrícula: la cámara, las tijeras y el cubo cambian de posición alrededor del mismo rostro de perfil."></a>
+  <br><sub>Hoja de fotogramas exportada por Motion Canvas, de izquierda a derecha y de arriba abajo. Abrila para comparar el primer salto de los recortes y su vuelta al punto de partida.</sub>
+</p>
 
-Ilustración generada con IA. El
-[conector `flow-images`](tools/flow-images/README.md) generó y guardó las cuatro
-imágenes del repositorio sin volver a enviarlas. Pedí el tema, el encuadre y el
-uso de la imagen; si el conector no está disponible, la skill te deja el texto
-para pegarlo en Flow por tu cuenta.
+### Editar una grabación que ya existe
 
-## Video y edición
+<p align="center">
+  <img src="assets/edicion.webp" width="560" alt="Tijeras dentadas con ojos cortan una tira de película sobre un estallido rojo y celeste.">
+  <br><sub>Ilustración de IA en Google Flow para la propuesta de cortes.</sub>
+</p>
 
-![Un carrete, una tira de película cortada y unas tijeras.](assets/video.webp)
+[`video-cut`](tools/video-cut/README.md) conserva una copia verificada del
+original. WhisperX transcribe la voz con marcas de tiempo y el editor prepara
+cortes numerados para revisar junto con la vista previa subtitulada. Una pausa
+puede tener algo que quieras mostrar: recuperá ese tramo y mirá la nueva
+versión antes de aprobarla. La entrega de una revisión aprobada contiene un
+MP4, subtítulos SRT y una línea de tiempo OTIO. Si solo querés ubicar un
+pasaje o resumir lo que se ve, usá [video-watcher](skills/video-watcher/SKILL.md).
 
-Ilustración generada con IA. Para animar, primero aprobás un guion visual y una
-imagen de prueba. Para editar una grabación,
-[`video-cut`](tools/video-cut/README.md) conserva una copia del original y te
-muestra cortes numerados con una vista previa subtitulada. Podés recuperar un
-tramo y aprobar la revisión que quieras exportar. Si solo querés saber qué pasó
-en un video, usá [video-watcher](skills/video-watcher/SKILL.md).
+### Modelar y revisar un objeto 3D
 
-## 3D
+<p align="center">
+  <img src="assets/3d.webp" width="560" alt="Busto clásico partido por un cierre que deja ver la malla del rostro, con cubos y conos de colores alrededor.">
+  <br><sub>Ilustración de IA en Google Flow. La malla dibujada no es un modelo descargable.</sub>
+</p>
 
-![Un mismo jarrón en tres etapas: malla de latón, arcilla sin esmaltar y esmalte verde azulado brillante. Al lado, un cubo de terracota.](assets/3d.webp)
+La [receta 3D](recipes/3d/README.md) usa Blender para terminar modelos y Bob
+en CPU para probar objetos simples. Si el objeto tiene que encajar, indicá
+la medida que manda y en qué visor lo vas a abrir. Un PNG te deja mirar la
+forma; para comprobar la escala o girar el objeto necesitás abrir el GLB.
+Las pruebas documentadas son con geometría sencilla, no con piezas de
+fabricación.
 
-Ilustración generada con IA, no una captura de un modelo. La
-[receta para Linux](recipes/3d/README.md) usa Blender para modelos terminados y
-Bob en CPU para piezas simples. Si el objeto tiene que encajar con otro, indicá
-las medidas y dónde pensás abrir el GLB.
+### Diseñar un sitio o comprobarlo después de un cambio
 
-## Páginas web y diseño
+<p align="center">
+  <img src="assets/web.webp" width="560" alt="Ciudad de viñeta con edificios hechos de ventanas de navegador y una figura con cabeza de monitor sobre una patineta.">
+  <br><sub>Ilustración de IA en Google Flow para la ruta de diseño web.</sub>
+</p>
 
-![Una laptop abierta con la pantalla en blanco, tarjetas de colores dispuestas como secciones de una página, una regla y un lápiz.](assets/web.webp)
+[Taste](https://github.com/Leonxlnx/taste-skill) guía el diseño de sitios de
+empresa. Para una página cuyo recorrido dependa del movimiento al bajar,
+seguí [cinematic-landing](skills/cinematic-landing/SKILL.md). Si la página ya
+existe, podés pedir una revisión de una tarea concreta, como operar el
+formulario con teclado. La [guía de pedidos](docs/guia.md#web-diseño-y-revisión)
+separa esa revisión del SEO de una URL pública: una comprueba el uso y la otra
+las señales que puede leer un buscador sin entrar en tu cuenta.
 
-Ilustración generada con IA. Para un sitio de empresa, la ruta es Taste; para
-una página inmersiva con animación al hacer scroll,
-[cinematic-landing](skills/cinematic-landing/SKILL.md). Impeccable revisa una
-interfaz existente. Creative-studio agrega
-[comprobaciones de uso tras un rediseño][rediseño] o
-[una revisión de SEO de una página pública][seo], según tu pedido.
+## Cómo funciona
 
-[rediseño]: skills/creative-studio/references/functional-check-after-redesign.md
-[seo]: skills/creative-studio/references/public-page-seo.md
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/flujo-dark.svg">
+    <img src="assets/flujo-light.svg" width="397" alt="El pedido y su material pasan a la elección de la ruta y a la confirmación de permisos. Luego se prepara una muestra, se revisa el resultado y se entrega.">
+  </picture>
+  <br><sub>Recorrido habitual; las aprobaciones dependen de la tarea. <a href="assets/flujo.workflow.json">Fuente editable</a>.</sub>
+</p>
 
-## Demos
+1. Contá qué necesitás y qué material está autorizado. Una grabación propia
+   para recortar y un dibujo para animar entran por rutas distintas.
+2. El asistente lee la guía correspondiente y propone el próximo paso. Si
+   falta permiso para acceder a una cuenta, transferir un archivo o gastar,
+   se detiene. Para animar, necesitás aprobar el guion visual y el fotograma
+   de muestra antes del render.
+3. Revisá el resultado en el formato que vas a usar. En edición, si recuperás
+   un tramo se genera otra revisión; aprobá esa versión concreta antes de
+   exportar. La entrega distingue lo comprobado de lo pendiente. Compartir
+   o publicar requiere otra autorización.
 
-### Portada animada
+## Casos de uso
 
-![Cuadrícula de nueve fotogramas de la mesa mientras cambia la iluminación y aparecen los rótulos.][cuadros-portada]
+### Mostrar cómo quedaría un corte
 
-La [demo de portada](demos/portada/README.md) anima una imagen fija con Motion
-Canvas. Podés ver el [GIF](assets/portada.gif), bajar el
-[MP4](assets/portada.mp4) o abrir la [hoja de fotogramas][cuadros-portada]. Es
-la prueba de la animación de una imagen, no de la edición de una grabación.
+<p align="center">
+  <a href="demos/explicador-edicion/output/storyboard.png"><img src="demos/explicador-edicion/output/storyboard.png" width="680" alt="Seis fotogramas: una cámara graba, un servidor guarda el original y una laptop dibujada muestra la transcripción, un corte, su aprobación y el video final."></a>
+  <br><sub>Fotogramas extraídos del explicador 2D renderizado, no de una sesión real de edición.</sub>
+</p>
 
-[cuadros-portada]: demos/portada/output/storyboard.png
+El [explicador de edición](demos/explicador-edicion/README.md) muestra en doce
+segundos qué se conserva y cuándo se aprueba un corte. Si vas a contar un
+proceso parecido, abrí el [video de la demo](demos/explicador-edicion/output/video.mp4)
+y después mirá los [empalmes](demos/explicador-edicion/output/empalmes.png): se
+puede revisar un cambio de plano sin volver a mirar el video completo.
 
-### Cómo editás un video
+### Combinar una página con 3D y una tarea que se pueda probar
 
-![Seis fotogramas del explicador: una cámara, un servidor y una laptop con el borrador de edición.][cuadros-edición]
+<p align="center">
+  <a href="demos/pulso-barberia/shots/hero-d.jpg"><img src="demos/pulso-barberia/shots/hero-d.jpg" width="680" alt="Pulso Barbería en escritorio: una máquina de corte violeta junto al título Cada línea cuenta y al botón Calcular tu próximo corte."></a>
+  <br><sub>Captura de la demo Pulso Barbería en un navegador de escritorio, no de un comercio en producción.</sub>
+</p>
 
-El [explicador](demos/explicador-edicion/README.md) representa en 12 segundos
-cómo se guarda el original, se propone un corte y se aprueba una versión. Mirá
-el [MP4](demos/explicador-edicion/output/video.mp4) y las
-[capturas de los empalmes](demos/explicador-edicion/output/empalmes.png).
+En [Pulso Barbería](demos/pulso-barberia/README.md), la máquina se desarma al
+bajar por «El oficio». En «Entre cortes», la calculadora suma semanas a la
+fecha que elegís. Mirá la
+[captura de la calculadora a 390 px](demos/pulso-barberia/shots/agenda-m.jpg)
+para ver cómo se acomoda el formulario. La página sigue siendo usable sin el
+3D: el movimiento explica el objeto, pero no es parte del cálculo.
 
-[cuadros-edición]: demos/explicador-edicion/output/storyboard.png
+## Cómo usarlo
 
-### Pulso Barbería
+Desde la raíz de una [copia local](#instalación), abrí
+`demos/pulso-barberia/index.html` en un navegador. No hace falta una cuenta,
+servidor ni extensiones. Entrá a «Calculá tu fecha», elegí el 15 de febrero de
+2024 como último corte, poné dos semanas y tocá «Calcular fecha». El resultado
+es **29 de febrero de 2024**. No se envía nada ni se toma una reserva. Si tu
+navegador no abre el archivo local, la [guía de Pulso](demos/pulso-barberia/README.md)
+muestra cómo servirlo en tu equipo.
 
-![Captura de la página ficticia Pulso Barbería en escritorio, con la máquina de corte en portada.][pulso-escritorio]
+Para usar un asistente, cargá [creative-studio](#instalación) y empezá con un
+pedido que no requiera permisos ni cuentas:
 
-Abrí el [`index.html` de la demo](demos/pulso-barberia/index.html) en tu
-navegador desde una copia local. Al bajar, la máquina de corte se desarma. La
-calculadora sugiere una fecha y no toma reservas. Compará las capturas de
-[escritorio][pulso-escritorio] y [móvil](demos/pulso-barberia/shots/hero-m.jpg)
-y leé el [README de Pulso](demos/pulso-barberia/README.md).
-
-[pulso-escritorio]: demos/pulso-barberia/shots/hero-d.jpg
-
-## Instalación
-
-### Una skill: creative-studio
-
-Descargá o cloná [Creative-stack](https://github.com/CalvoDevs/Creative-stack) y
-conservá la carpeta completa: las referencias apuntan a las herramientas, los
-avisos y los ejemplos del mismo repositorio. En un asistente que carga skills
-desde `~/.agents/skills`, enlazá la carpeta desde la raíz de tu copia local:
-
-```sh
-mkdir -p "$HOME/.agents/skills"
-ln -sT "$PWD/skills/creative-studio" "$HOME/.agents/skills/creative-studio"
-test -r "$HOME/.agents/skills/creative-studio/SKILL.md"
+```text
+Quiero un explicador mudo de cómo guardo y recorto un video propio.
+Proponé el orden de los planos y un fotograma clave. Todavía no renderices.
 ```
 
-El ejemplo usa GNU `ln` en Linux. Si ya existe una skill con ese nombre, no la
-reemplaces: revisá qué versión tenés. Abrí una sesión nueva y pedí uno de los
-ejemplos de la [guía](docs/guia.md). Si tu asistente usa otro directorio,
-consultá su manual. Activar la skill no instala las herramientas ni inicia
-sesiones en servicios externos.
+Esperá una propuesta de escenas y un cuadro para revisar, no un MP4 listo.
+Si usás otra herramienta o querés conservar cierta pausa, agregalo al pedido.
 
-Si preferís que lo haga un asistente, pedile: «Desde esta copia, revisá los
-pasos para instalar solo `creative-studio`. Antes de crear el enlace, confirmá
-el destino y que no haya una instalación con el mismo nombre».
+### Guías
 
-### Una herramienta: video-cut
+- [Escribir un pedido con un resultado comprobable](docs/guia.md).
+- [Elegir qué instalar y qué consultar como referencia](docs/catalogo.md).
+- [Entender qué son un MCP, un render o un OTIO](docs/glosario.md).
+- [Actualizar demos, guías o herramientas de la copia pública](docs/mantenimiento.md).
 
-En Linux, con Python 3.13, prepará un entorno para esta herramienta. El tercer
-comando descarga las dependencias fijadas y el cuarto muestra la ayuda sin
-conectarse al worker:
+### Pruebas y evidencia
+
+La comprobación rápida corre desde la raíz en Linux con Python 3.13, sin Flow
+ni un worker de edición. El verificador revisa el árbol y los enlaces
+relativos; sus pruebas crean árboles descartables con enlaces, rutas y archivos
+que deberían aceptarse o rechazarse.
 
 ```sh
-cd tools/video-cut
-python3.13 -m venv .venv
-.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r requirements.txt
-./video-cut --help
+python3 scripts/check.py
+python3 -m unittest scripts/test_check.py
 ```
 
-Para procesar una grabación también necesitás FFmpeg, SSH, rsync y un equipo con
-WhisperX. El [README de video-cut](tools/video-cut/README.md) explica cómo
-configurar ese equipo sin guardar sus datos en Git. Si solo necesitás imágenes,
-seguí la [instalación de flow-images](tools/flow-images/README.md) en vez de
-esta.
+El 25 de diciembre de 2026 también quedaron registrados estos resultados de la
+primera publicación: **162 pruebas** de `flow-images` con páginas locales y
+**40 pruebas** de `video-cut` con muestras sintéticas y servicios simulados.
+En una prueba separada con el equipo de edición, `video-cut` redujo la muestra
+de 30,7 a 17,6 segundos. Rechazó exportar sin aprobación y dejó intacto el
+original. OpenTimelineIO leyó el archivo de intercambio en las pruebas;
+no se abrió en Kdenlive. Las ilustraciones se obtuvieron y guardaron en Flow
+con una cotización visible de cero créditos; no se comparó el saldo antes y
+después. Consultá los [cambios registrados](CHANGELOG.md) y el
+[alcance del verificador](docs/mantenimiento.md#comprobaciones-antes-de-enviar-cambios).
 
-## Repositorios relacionados
+## Por qué usarlo
 
-- [agent-youtube](https://github.com/CalvoDevs/agent-youtube): análisis de
-  contenido y metadatos para YouTube.
-- [post-github](https://github.com/CalvoDevs/post-github): portadas,
-  documentación y comprobaciones para GitHub.
-- [Taste](https://github.com/Leonxlnx/taste-skill) e
-  [Impeccable](https://github.com/pbakaus/impeccable): diseño de sitios y
-  revisión de interfaces, respectivamente.
-- [Watch](https://github.com/bradautomates/claude-video): fotogramas y
-  transcripciones para analizar videos.
-- [Archify](https://github.com/tt-a1i/archify): diagramas de flujos, datos y
-  arquitectura.
+Usalo cuando la entrega importa más que el nombre de la herramienta y todavía
+hay algo que decidir. Si vas a preparar un video corto para mostrar cómo
+trabajás, podés discutir los planos con el guion visual antes de invertir en un
+render. Si ya tenés la toma, podés revisar qué se va a cortar sin rehacer la
+filmación. Para una edición manual de varias pistas o un proyecto que ya tiene
+su propio flujo, seguí con tu editor y consultá solo la guía que te sirva.
+
+## Ventajas
+
+En `video-cut` podés recuperar un tramo de la propuesta sin sobrescribir la
+fuente. La suite comprueba que una aprobación quede ligada a la revisión y el
+original correctos. En los proyectos de Motion Canvas, los guiones y los
+fotogramas se guardan junto a las exportaciones: podés comparar con lo que se
+renderizó aunque no tengas instalado el motor. Pulso, por su parte, permite
+separar la prueba del calendario de la animación WebGL, y la captura móvil
+muestra el cálculo con un caso que podés repetir.
 
 ## Límites y riesgos
 
-- `flow-images` es un conector no oficial. Automatizar Flow puede infringir los
-  términos de Google y poner en riesgo tu cuenta. El conector solo envía el
-  pedido si la página muestra `0 credits`. Ese es el costo que indica la
-  página: no se comparó el saldo antes y después del envío. Flow sigue teniendo
-  límites de uso. Usalo solo si aceptás ese riesgo y leé las notas sobre el perfil
-  dedicado y su puerto de depuración local en
-  [flow-images](tools/flow-images/README.md).
-- `video-cut` se probó con material sintético. Falta editar una grabación real y
-  abrir y reproducir la línea de tiempo OTIO en Kdenlive. Aprobar el render no
-  autoriza publicar, ni mandar la grabación o la transcripción a un tercero.
-- Remotion y Three.js para producir videos son solo guías. El uso de Three.js en
-  Pulso sí se probó como página web.
-- Los dos proyectos de Motion Canvas fijan una versión de Vite para compilación
-  estática. No uses su servidor de desarrollo. Cada [demo](#demos) explica cómo
-  renderizar sin red después de instalar las dependencias.
+<p align="center">
+  <img src="assets/limites.webp" width="560" alt="Bulldog con chaleco de púas y una pata levantada junto a una barrera con candado y cinta amarilla y negra.">
+  <br><sub>Ilustración de IA en Google Flow para los límites de permisos y alcance.</sub>
+</p>
 
-## Mantenimiento
+- **Flow.** El MCP es extraoficial. Automatizar Flow puede entrar en conflicto
+  con los términos de Google y afectar tu cuenta. La cotización visible de cero
+  créditos no garantiza la facturación ni elimina cuotas. Si no aceptás el
+  riesgo, usá Flow a mano. Si decidís automatizarlo, leé las notas del
+  [perfil dedicado y el puerto local](tools/flow-images/README.md#configuración-e-inicio-de-sesión).
+- **Grabaciones.** `video-cut` se probó con voz sintética; todavía no se editó
+  una grabación real. Falta que una persona abra, relocalice y reproduzca el
+  OTIO en Kdenlive. La aprobación de un render no permite subir el material ni
+  compartirlo con terceros. Si usás planos de apoyo, verificá sus derechos.
+- **Animación.** Remotion y Three.js para *video* son rutas documentadas, sin
+  un render verificado acá. El uso de Three.js en Pulso sí corresponde a una
+  demo web. Los dos proyectos de Motion Canvas usan Vite solo para compilar una
+  página estática; no levantes ni expongas su servidor de desarrollo.
+- **Web.** Una prueba a 390 px en un navegador no sustituye un teléfono real.
+  Una revisión pública de SEO no comprueba indexación real ni promete alcanzar
+  una posición en resultados de búsqueda.
 
-Cada cambio de herramienta debe dejar la fuente y versión, una prueba
-reproducible y una nota sobre lo que queda sin probar. Seguí los
-[pasos de mantenimiento](docs/mantenimiento.md), actualizá el
-[catálogo](docs/catalogo.md) y registrá los cambios visibles en el
-[changelog](CHANGELOG.md). El [workflow](.github/workflows/check.yml) comprueba
-el árbol en cada push y pull request sin usar una cuenta de Flow ni conectarse
-al worker de edición.
+## Requisitos
 
-## Créditos
+Para leer o probar Pulso alcanza un navegador con JavaScript. WebGL se usa
+para la vista 3D; hay alternativas estáticas con WebGL desactivado o movimiento
+reducido. Para cargar una skill, necesitás un asistente que admita `SKILL.md` y
+conocer el directorio donde busca sus skills. Los demás requisitos dependen de
+lo que quieras hacer:
 
-CalvoDev reúne las guías, las herramientas adaptadas y las demos. Las
-[cuatro ilustraciones](assets/README.md) se hicieron con IA en Google Flow.
-[GTAI-1](https://github.com/GTAI-1/flow-mcp) publicó el conector del que parte
-`flow-images`; [Motion Canvas](https://motioncanvas.io/) renderizó las
-animaciones. El trabajo de
-[Mario Ortiz Valenzuela](https://www.youtube.com/watch?v=TAOh0HiG_1s) inspiró la
-guía cinematográfica, que usa sus propios ejemplos. Los créditos y avisos que
-corresponden al material incluido están en [THIRD-PARTY.md](THIRD-PARTY.md).
+- [Generar con Flow](tools/flow-images/README.md#requisitos-e-instalación):
+  Linux, Node.js 22 o posterior, Chrome o Chromium de escritorio, `ss`, `flock`
+  y un inicio de sesión manual. El proyecto tiene que mostrar `Image`, `x1`,
+  un modelo compatible y la cotización admitida.
+- [Editar una toma](tools/video-cut/README.md#requisitos-e-instalación): Linux,
+  Python 3.13, FFmpeg/ffprobe, SSH y rsync en tu equipo, más un segundo equipo
+  autorizado con WhisperX y los modelos ya preparados.
+- [Volver a renderizar el explicador](demos/explicador-edicion/README.md#volver-a-renderizar)
+  o [la portada](demos/portada/README.md#volver-a-renderizar): Node.js, Chrome,
+  FFmpeg y Bubblewrap, con las dependencias de cada proyecto fijadas por
+  separado. La [receta 3D](recipes/3d/README.md) detalla sus binarios y requisitos
+  de CPU o GPU. Antes de un trabajo pesado, comprobá que haya al menos 2500
+  MiB disponibles con `free -m` y ejecutá un trabajo por vez.
+
+## Instalación
+
+### Manual
+
+Cloná [Creative-stack](https://github.com/CalvoDevs/Creative-stack) o descargá
+un ZIP desde el botón «Code» en GitHub. Mantené la copia completa para que la
+skill pueda seguir los enlaces a guías y herramientas. Si solo querés mirar
+una demo, ya podés [abrir Pulso](#cómo-usarlo).
+
+Para cargar *solo* `creative-studio`, este ejemplo usa GNU `ln` en Linux y un
+asistente que lee `$HOME/.agents/skills`. Ejecutalo desde la raíz del clon.
+No agregues `-f`: si existe un enlace o carpeta con el mismo nombre, la orden
+se detiene sin reemplazarlo.
+
+```sh
+mkdir -p "$HOME/.agents/skills" &&
+  ln -sT "$PWD/skills/creative-studio" "$HOME/.agents/skills/creative-studio" &&
+  test -r "$HOME/.agents/skills/creative-studio/SKILL.md"
+```
+
+La última orden sale sin imprimir nada si puede leer la skill. Abrí una sesión
+nueva y pedí un guion sin render como en el [primer ejemplo](#cómo-usarlo). Si
+tu asistente usa otro directorio, consultá su manual. Para actualizar, revisá
+los cambios de la copia local; el enlace apunta a esa copia. Para desinstalar,
+retirá solo ese enlace una vez que hayas comprobado que no es una carpeta de
+otra instalación. Activar la skill no instala `video-cut` ni `flow-images`:
+seguí el manual de cada uno desde [Requisitos](#requisitos).
+
+### Con un asistente de IA
+
+```text
+En mi copia local de Creative-stack, leé la instalación manual del README.
+Quiero activar solo creative-studio. Confirmá qué directorio de skills lee mi
+asistente, qué enlace crearías y que no hay una instalación con ese nombre.
+Esperá mi aprobación antes de escribir. No descargues dependencias ni uses
+cuentas. Si te apruebo el enlace, comprobá que se pueda leer SKILL.md y decime
+qué cambió. No reemplaces nada si el destino ya existe.
+```
+
+No hay un instalador general. Los pasos y dependencias por pieza están en sus
+manuales; las demos con exportaciones incluidas se pueden consultar primero.
+
+## Qué incluye
+
+- [`skills/`](skills/): las instrucciones de creative-studio y cinematic-landing
+  y el enlace de trabajo a Watch en video-watcher. Taste, Impeccable y Watch
+  siguen siendo proyectos separados.
+- [`tools/`](tools/): el conector MCP `flow-images` para una imagen en Flow y
+  `video-cut` para preparar y exportar revisiones de grabaciones. El worker y
+  los modelos de WhisperX se configuran afuera del repositorio.
+- [`demos/`](demos/): los proyectos editables de la portada y del explicador,
+  sus exportaciones, y la página Pulso Barbería con el código del calendario
+  y su modelo web. [`recipes/3d/`](recipes/3d/) trae la receta de prueba para
+  Blender y Bob, sin sus binarios.
+- [`assets/`](assets/README.md), [`docs/`](docs/) y [`scripts/`](scripts/): arte
+  y diagramas con su procedencia, las guías y el verificador del árbol. El
+  [catálogo](docs/catalogo.md) distingue código incluido de referencias externas.
+
+### Mantenimiento de la copia pública
+
+Si actualizás una pieza, anotá su fuente y versión, repetí las pruebas que la
+cubren y dejá el cambio fechado en el [changelog](CHANGELOG.md). La
+[guía de mantenimiento](docs/mantenimiento.md) explica qué queda fuera del
+árbol público y qué revisar en cada entrega. El
+[workflow](.github/workflows/check.yml) corre el verificador y una selección de
+pruebas de configuración de `video-cut`, sin cuenta de Flow ni worker real.
+
+## Agradecimientos
+
+[CalvoDev](https://github.com/CalvoDevs) reúne las herramientas y las demos.
+El conector de imágenes parte del trabajo de [GTAI-1](https://github.com/GTAI-1/flow-mcp).
+[Motion Canvas](https://motioncanvas.io/) se usó para las animaciones y
+[Three.js](https://threejs.org/) para la demo web.
+[Mario Ortiz Valenzuela](https://www.youtube.com/watch?v=TAOh0HiG_1s) inspiró
+la guía cinematográfica; Pulso usa un diseño y contenido propios. El diagrama
+se exportó con [Archify](https://github.com/tt-a1i/archify), a partir del flujo
+que describe la skill.
+
+Si tu trabajo termina en YouTube, [agent-youtube](https://github.com/CalvoDevs/agent-youtube)
+cubre el borrador y los metadatos de ese canal. Para preparar la publicación
+de un repositorio, [Post-GitHub](https://github.com/CalvoDevs/post-github) cubre
+portada, estructura y comprobaciones. Encontrá más material en el
+[canal de CalvoDev](https://www.youtube.com/@Calvo-Dev) y en la
+[Wiki](https://wiki.rdktech.us/).
 
 ## Licencia
 
-El trabajo original, salvo donde se indique otra licencia, se distribuye bajo
-[MIT](LICENSE), © 2026 CalvoDev. Consultá [THIRD-PARTY.md](THIRD-PARTY.md) para
-las licencias de las skills y los avisos de componentes de terceros.
+El trabajo original de Creative-stack se distribuye bajo [MIT](LICENSE),
+© 2026 CalvoDev, salvo donde figure otra licencia. Las skills creative-studio y
+cinematic-landing conservan Apache-2.0; `flow-images` conserva ISC. Consultá
+[THIRD-PARTY.md](THIRD-PARTY.md) para los avisos, las fuentes tipográficas y el
+material con atribución propia, y [el inventario de imágenes](assets/README.md)
+para distinguir ilustraciones de IA, exportaciones y capturas.

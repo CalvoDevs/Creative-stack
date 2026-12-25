@@ -1,136 +1,116 @@
 # Cómo pedir un trabajo creativo
 
-Con [creative-studio](../skills/creative-studio/SKILL.md) instalada, describí el
-resultado que buscás y el material que ya tenés. Podés escribirlo o decirlo por
-voz si tu asistente acepta voz. La skill indica qué herramienta usaría antes de
-tocar archivos, usar una cuenta o renderizar. No hace falta que aprendas los
-comandos para pedir el trabajo.
+Con [creative-studio](../skills/creative-studio/SKILL.md) activa, escribí qué
+querés entregar, qué material ya existe y qué querés comprobar antes de darlo
+por terminado. Si la idea es para una miniatura, por ejemplo, el tamaño en el
+que se tiene que leer importa más que el nombre del motor. El asistente propone
+la ruta; vos decidís qué archivos puede usar y qué permisos le das.
 
-## Crear una imagen
+Si todavía no instalaste la skill, probá el
+[calendario de la demo](../README.md#cómo-usarlo). Para elegir qué configurar,
+mirá el [catálogo](catalogo.md).
 
-> Generá una imagen horizontal de una taza azul sobre fondo claro. Dejá el
-> tercio derecho libre para el título.
+## Imagen fija
 
-Con [flow-images](../tools/flow-images/README.md) configurado, abrí el proyecto
-en la ventana dedicada de Chrome. El conector solo envía una imagen si la
-pantalla muestra 0 créditos. Si no lo tenés, pedí el texto listo para pegar en
-Flow. Si ya se generó la imagen pero no se guardó, recuperá ese original; no
-vuelvas a enviar el pedido. Revisá el
-[riesgo para la cuenta](../README.md#límites-y-riesgos) antes de automatizar.
+> Necesito una miniatura horizontal con una taza azul. Dejá libre el lado
+> derecho para que yo ponga el título. No escribas texto en la imagen.
 
-## Animar un explicador o una portada
+Decí si la imagen va a convivir con un título, un logo o una foto que ya
+existe. Al revisar el original, mirá también una versión al tamaño de destino.
+Un detalle que se ve en pantalla completa puede desaparecer en una miniatura.
 
-> Hacé un video corto y sin audio que explique cómo pasa una grabación de la
-> cámara al equipo que la edita.
->
-> Animá esta ilustración: encendé la luz y mostrale al público el título antes
-> de volver al primer plano.
+Si usás el [conector](../tools/flow-images/README.md), abrí vos la sesión en
+la ventana dedicada y confirmá el pedido antes del envío. Si el resultado es
+incierto, revisá el proyecto abierto y recuperá el original si ya existe.
+Volver a enviar el texto puede crear otra imagen. Si no querés automatizar
+Flow, pedile al asistente que redacte el pedido para que lo pegues a mano.
+Leé primero [los límites de cuenta y cuota](../README.md#límites-y-riesgos).
 
-Primero vas a ver el orden de las escenas y un fotograma. Aprobá ambos antes de
-exportar. Podés ver cómo queda en el
-[explicador 2D](../demos/explicador-edicion/README.md) y en la
-[animación de portada](../demos/portada/README.md). Indicar el destino ayuda:
-una historia vertical y un video horizontal necesitan composiciones distintas.
+## Explicador animado
 
-## Planear un video de producto o un plano 3D
+> Proponé un explicador mudo de cómo una grabación pasa de la cámara al editor.
+> El público tiene que distinguir el original del borrador. Mostrame el guion
+> visual y el cuadro de la propuesta de corte. Todavía no renderices.
 
-> Prepará un guion de 20 segundos que muestre cómo se crea una factura en mi app
-> React. Que se lea el total.
->
-> Probá un recorrido de cámara alrededor de este producto con figuras simples
-> antes de modelar los detalles.
+En el guion visual, fijate qué tiene que entender la persona en cada plano.
+En el cuadro de prueba, mirá si se distingue qué botón, objeto o rótulo señala
+el cambio. Aprobá ambos antes del render. En la exportación, comprobá los
+empalmes y que los textos tengan tiempo para leerse. El
+[explicador](../demos/explicador-edicion/README.md) muestra los archivos que
+permiten hacer esa revisión; la
+[portada](../demos/portada/README.md) muestra otra salida, un GIF mudo en bucle.
 
-Pasá una copia autorizada de la app o los recursos. La
-[guía de animación][animación] propone Remotion para video con una interfaz
-React y Three.js para probar la cámara. Antes de usar Remotion, verificá sus
-condiciones de licencia. Esas dos rutas son guías: acá no hay un video probado
-con ninguno de los dos motores.
+Para un video basado en una interfaz React, identificá el estado que hay que
+mostrar y compartí una copia autorizada de la app. Para probar una cámara 3D,
+indicá qué debe verse al comienzo y al final del recorrido. La
+[guía de animación](../skills/creative-studio/references/animated-video.md)
+orienta esos pedidos hacia Remotion y Three.js, respectivamente. Revisá los
+términos de Remotion antes de elegirlo. Acá no hay un video probado con esos
+dos motores.
 
-[animación]: ../skills/creative-studio/references/animated-video.md
+## Edición de una grabación
 
-## Editar una grabación
+> Editá esta toma: sugerí cortes para las repeticiones y las pausas largas.
+> Conservá el silencio mientras muestro el resultado. Pasame la vista previa
+> subtitulada antes de exportar.
 
-> Editá esta grabación: recortá las pausas largas y lo que repetí. Conservá el
-> silencio mientras muestro el resultado.
+Con [video-cut](../tools/video-cut/README.md) configurado, compará la lista
+`cortes.txt` con la vista previa. Si el corte 3 se lleva parte de una
+explicación, pedí recuperar ese tramo y mirar la revisión nueva. Aprobá su
+identificador, no el de un borrador anterior. Al recibir el MP4 y el SRT,
+revisá los empalmes y la sincronía de subtítulos; el OTIO referencia la copia
+verificada del original, que luego tendría que localizar tu editor.
 
-Con [video-cut](../tools/video-cut/README.md) configurado, vas a recibir una
-vista previa privada con subtítulos junto a una lista de cortes numerados. Podés
-decir «Conservá el corte 3» para recuperar ese tramo. Revisá el nuevo borrador y
-aprobá la versión concreta para exportar. La entrega incluye MP4, subtítulos SRT
-y línea de tiempo OTIO.
+Mantené el original y la transcripción en los equipos que autorizaste. Si vas
+a sumar planos de apoyo, comprobá en la fuente la licencia, la atribución y
+el permiso para ese uso antes de incluirlos. La prueba registrada usó voz
+sintética; el estado del OTIO en Kdenlive figura en los
+[límites del README](../README.md#límites-y-riesgos).
 
-La copia del original, el audio y los fotogramas se quedan en los equipos
-autorizados. No mandes la transcripción a un servicio externo sin permiso. Si se
-agrega material de apoyo, comprobá su origen y los derechos para ese uso. La
-prueba de principio a fin fue con voz sintética en español; falta probar una
-grabación real y el OTIO en Kdenlive.
+Si solo querés saber en qué minuto aparece algo, pedí análisis a
+[video-watcher](../skills/video-watcher/SKILL.md) en vez de edición. Pasale
+material que puedas compartir. El informe debe separar lo que se vio en los
+fotogramas de lo que dice la transcripción, e indicar qué pudo consultar.
 
-## Ver o resumir un video
+## Modelo 3D
 
-> Mirá el video que te pasé y decime en qué minuto empieza la demostración.
-> Separá lo que se ve de lo que se dice.
+> Prepará un soporte para un teléfono de 75 mm de ancho. Pasame una vista de
+> frente y el GLB para comprobar la escala en mi visor.
 
-Con [video-watcher](../skills/video-watcher/SKILL.md) y Watch instalado, el
-asistente consulta fotogramas y una transcripción con marcas de tiempo. Usá un
-archivo que tengas permiso de compartir o una URL accesible con permiso. Si solo
-se pudo leer la transcripción, el informe debe decirlo.
+Indicá qué medidas no se pueden cambiar y qué lado tiene que quedar visible.
+La [receta de Blender y Bob](../recipes/3d/README.md) permite probar el flujo
+con geometría sencilla. Abrí el GLB en tu visor de destino, giralo y comprobá
+materiales, texturas y escala junto a un objeto de referencia. Si lo vas a
+fabricar, definí aparte el formato y la revisión dimensional que necesitás.
 
-## Crear un objeto 3D
+## Web: diseño y revisión
 
-> Modelá un soporte de escritorio para mi teléfono de 75 mm de ancho. Pasame el
-> GLB y una imagen de frente.
+- **Diseño.** «Armá una página para mi taller. En el celu se tienen que leer
+  los horarios y tiene que funcionar el enlace de contacto». Usá
+  [Taste](https://github.com/Leonxlnx/taste-skill) para un sitio de empresa.
+  Si querés que el desplazamiento explique cómo se arma un objeto, mirá
+  [cinematic-landing](../skills/cinematic-landing/SKILL.md) y probá el contraste
+  entre la animación y la tarea concreta de [Pulso Barbería][pulso].
+- **Rediseño.** «En las dos versiones, comprobá si se puede completar el
+  formulario en pantalla angosta y con teclado». Indicá las versiones, el
+  recorrido y el resultado esperado. En la
+  [revisión funcional][rediseño], usá datos de prueba y no envíes un formulario
+  real para probar. Separá regresiones de lo que no pudiste comprobar.
+- **SEO.** «Revisá la página pública de contacto sin iniciar sesión. Mostrame
+  el título y las señales de indexación que encontraste». La
+  [guía de SEO][seo] contrasta lo que ve el navegador con lo que publica el
+  sitio, por ejemplo, en el sitemap. No demuestra qué indexó el buscador.
+  Para títulos y descripciones de YouTube, mirá
+  [agent-youtube](https://github.com/CalvoDevs/agent-youtube).
 
-Indicá las medidas que importan y dónde vas a abrir el modelo.
-[Blender y Bob](../recipes/3d/README.md) se probaron con objetos simples. Antes
-de darlo por terminado, abrí el GLB en el visor donde lo vas a usar y revisá la
-escala, los materiales y las texturas.
+## Revisión defensiva de código
 
-## Diseñar una página web
+Identificá el cambio que autorizás a leer y el problema que querés prevenir.
+La [guía de revisión defensiva][defensa] pide una ubicación concreta, el efecto
+y cómo corregirlo. Lee el cambio y el contexto indispensable; no ejecuta el
+código ni reproduce ataques.
 
-> Armá una página para mi taller con servicios, horarios y un enlace de
-> contacto.
->
-> Hacé una página inmersiva para mi línea de lámparas: quiero que se vea cómo se
-> arman al bajar.
-
-Para un sitio común, seguí [Taste](https://github.com/Leonxlnx/taste-skill);
-para el segundo caso, usá la skill
-[cinematic-landing](../skills/cinematic-landing/SKILL.md). Pasá el contenido
-autorizado y la acción que debería poder hacer quien visita la página. En
-[Pulso Barbería](../demos/pulso-barberia/README.md) podés ver una demo.
-
-## Revisar un rediseño
-
-> Compará ambas versiones y fijate si todavía puedo enviar el formulario desde
-> el celular y con el teclado.
-
-Identificá las versiones y el recorrido que querés comprobar. La
-[guía de rediseño][rediseño] compara la misma tarea antes y después y separa lo
-que funciona, lo que se rompió y lo que no se pudo probar. Usá datos de prueba y
-evitá enviar un formulario real solo para comprobarlo.
-
+[pulso]: ../demos/pulso-barberia/README.md
 [rediseño]: ../skills/creative-studio/references/functional-check-after-redesign.md
-
-## Revisar SEO de una página pública
-
-> Revisá el SEO de la página de contacto de mi negocio y proponé hasta tres
-> cambios con ejemplos.
-
-Pasá la URL pública. La [revisión de SEO web][seo] comprueba lo que se puede
-observar sin iniciar sesión, como el título, la descripción, el encabezado
-principal y las señales de indexación. No promete posicionamiento. Para títulos
-y descripciones de YouTube, consultá
-[agent-youtube](https://github.com/CalvoDevs/agent-youtube).
-
 [seo]: ../skills/creative-studio/references/public-page-seo.md
-
-## Revisar código de forma defensiva
-
-> Revisá este cambio que te autorizo a leer. Marcá dónde podrían quedar datos
-> sin protección y cómo corregirlo.
-
-Identificá el cambio autorizado. La [revisión defensiva][defensa] lee el cambio
-y el contexto indispensable. Entrega archivo, línea, efecto posible y una
-corrección. No ejecuta el código ni prueba ataques.
-
 [defensa]: ../skills/creative-studio/references/defensive-security-review.md
