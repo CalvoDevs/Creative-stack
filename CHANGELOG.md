@@ -1,5 +1,14 @@
 # Cambios
 
+## 2026-12-26 · Ilustraciones y comunidad
+
+- Centra los títulos del README, completa el índice y separa los
+  agradecimientos por tipo de aporte. Agrega Comunidad después de Licencia.
+- Incorpora nueve ilustraciones de Google Flow y registra sus prompts y
+  exportaciones. Conserva las capturas y el diagrama del flujo.
+- Agrega el logo de CalvoDev al GIF y al WebP de la portada existente. El
+  título queda fijo y el GIF conserva el bucle de los recortes.
+
 ## 2026-12-25 · Actualización de documentación y portada
 
 - Reescribe el README en español con el formato de CalvoDev: cabecera,

@@ -1,9 +1,12 @@
-<!-- markdownlint-configure-file {"MD013": false, "MD041": false, "MD033": {"allowed_elements": ["a", "b", "br", "div", "h1", "img", "p", "picture", "source", "sub"]}} -->
+<!-- markdownlint-configure-file {"MD013": false, "MD041": false, "MD033": {"allowed_elements": ["a", "b", "br", "div", "h1", "h2", "img", "p", "picture", "source", "sub"]}} -->
 <div align="center">
-  <img src="assets/portada.gif" width="100%" alt="Creative Stack: collage amarillo y fucsia con un rostro de perfil del que saltan una cámara, unas tijeras y una ventana de navegador.">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="assets/portada.webp">
+    <img src="assets/portada.gif" width="100%" alt="Creative Stack: collage amarillo y fucsia con un rostro de perfil del que saltan una cámara, unas tijeras y una ventana de navegador, junto al logo circular de CalvoDev.">
+  </picture>
   <br>
-  <sub>Collage generado con IA en Google Flow y animado en Motion Canvas. GIF mudo de cinco segundos. <a href="assets/portada.webp">Ver la portada fija</a>.</sub>
-  <h1>Creative-stack</h1>
+  <sub>Collage generado con IA en Google Flow y animado en Motion Canvas, con el logo de CalvoDev. GIF mudo de cinco segundos. <a href="assets/portada.webp">Ver la portada fija</a>.</sub>
+  <h1 align="center">Creative-stack</h1>
   <b>Guías, herramientas y demos en español para crear imágenes, videos, sitios web y modelos 3D con asistentes de IA.</b>
   <br>
   Leé las guías y probá las demos sin conectar cuentas. Instalá solo la pieza que necesites.
@@ -38,10 +41,11 @@
   <a href="#ventajas">Ventajas</a> · <a href="#límites-y-riesgos">Límites y riesgos</a> ·
   <a href="#requisitos">Requisitos</a> · <a href="#instalación">Instalación</a> ·
   <a href="#qué-incluye">Qué incluye</a> · <a href="#agradecimientos">Agradecimientos</a> ·
-  <a href="#licencia">Licencia</a>
+  <a href="#licencia">Licencia</a> · <a href="#comunidad">Comunidad</a>
 </p>
 
-## Qué es
+<a name="qué-es"></a>
+<h2 align="center">Qué es</h2>
 
 Creative-stack es un taller que podés abrir por partes. Si tenés un dibujo para
 animar, una grabación para recortar o una página que querés probar en el celu,
@@ -52,7 +56,7 @@ skill le indica qué herramienta elegir y qué revisar, pero no ejecuta esos
 programas ni te crea una cuenta.
 
 <p align="center">
-  <img src="assets/estudio.webp" width="560" alt="Pulpo violeta con auriculares y anteojos de púas; sostiene una cámara, una claqueta, un aerosol, unas tijeras y otras herramientas.">
+  <img src="assets/estudio.webp" width="540" alt="Pulpo violeta con auriculares y anteojos de púas; sostiene una cámara, una claqueta, un aerosol, unas tijeras y otras herramientas.">
   <br><sub>Ilustración de IA en Google Flow para la skill que orienta el pedido.</sub>
 </p>
 
@@ -61,12 +65,13 @@ qué querés obtener y qué tenés a mano; no hace falta que nombres un programa
 Si ya elegiste un editor o tu proyecto usa una guía de diseño, decíselo. La
 skill respeta ese punto de partida y evita instalar otro motor por defecto.
 
-## Qué hace
+<a name="qué-hace"></a>
+<h2 align="center">Qué hace</h2>
 
 ### Crear una imagen fija
 
 <p align="center">
-  <img src="assets/imagen.webp" width="560" alt="Seis bananas con anteojos en una cuadrícula: trama de cómic, rayado, papel rasgado, neón, aerosol y tinta corrida.">
+  <img src="assets/imagen.webp" width="540" alt="Seis bananas con anteojos en una cuadrícula: trama de cómic, rayado, papel rasgado, neón, aerosol y tinta corrida.">
   <br><sub>Ilustración generada con IA en Google Flow; muestra estilos, no la interfaz del conector.</sub>
 </p>
 
@@ -81,7 +86,7 @@ repetir el envío.
 ### Animar un dibujo o explicar un proceso
 
 <p align="center">
-  <img src="assets/animacion.webp" width="560" alt="Ocho gallos con botas, de distintos colores, corren hacia la derecha sobre una franja clara.">
+  <img src="assets/animacion.webp" width="540" alt="Ocho gallos con botas, de distintos colores, corren hacia la derecha sobre una franja clara.">
   <br><sub>Ilustración de IA en Google Flow: las poses dibujadas sugieren cómo cambia una carrera.</sub>
 </p>
 
@@ -94,13 +99,13 @@ imagen de origen, las máscaras y los tiempos del bucle.
 
 <p align="center">
   <a href="demos/portada/output/storyboard.png"><img src="assets/portada-storyboard.webp" width="680" alt="Nueve fotogramas en cuadrícula: la cámara, las tijeras y el cubo cambian de posición alrededor del mismo rostro de perfil."></a>
-  <br><sub>Hoja de fotogramas exportada por Motion Canvas, de izquierda a derecha y de arriba abajo. Abrila para comparar el primer salto de los recortes y su vuelta al punto de partida.</sub>
+  <br><sub>Hoja de fotogramas del render original de Motion Canvas, anterior al logo. Abrila para comparar el primer salto de los recortes y su vuelta al punto de partida.</sub>
 </p>
 
 ### Editar una grabación que ya existe
 
 <p align="center">
-  <img src="assets/edicion.webp" width="560" alt="Tijeras dentadas con ojos cortan una tira de película sobre un estallido rojo y celeste.">
+  <img src="assets/edicion.webp" width="540" alt="Tijeras dentadas con ojos cortan una tira de película sobre un estallido rojo y celeste.">
   <br><sub>Ilustración de IA en Google Flow para la propuesta de cortes.</sub>
 </p>
 
@@ -115,7 +120,7 @@ pasaje o resumir lo que se ve, usá [video-watcher](skills/video-watcher/SKILL.m
 ### Modelar y revisar un objeto 3D
 
 <p align="center">
-  <img src="assets/3d.webp" width="560" alt="Busto clásico partido por un cierre que deja ver la malla del rostro, con cubos y conos de colores alrededor.">
+  <img src="assets/3d.webp" width="540" alt="Busto clásico partido por un cierre que deja ver la malla del rostro, con cubos y conos de colores alrededor.">
   <br><sub>Ilustración de IA en Google Flow. La malla dibujada no es un modelo descargable.</sub>
 </p>
 
@@ -129,7 +134,7 @@ fabricación.
 ### Diseñar un sitio o comprobarlo después de un cambio
 
 <p align="center">
-  <img src="assets/web.webp" width="560" alt="Ciudad de viñeta con edificios hechos de ventanas de navegador y una figura con cabeza de monitor sobre una patineta.">
+  <img src="assets/web.webp" width="540" alt="Ciudad de viñeta con edificios hechos de ventanas de navegador y una figura con cabeza de monitor sobre una patineta.">
   <br><sub>Ilustración de IA en Google Flow para la ruta de diseño web.</sub>
 </p>
 
@@ -141,7 +146,8 @@ formulario con teclado. La [guía de pedidos](docs/guia.md#web-diseño-y-revisi�
 separa esa revisión del SEO de una URL pública: una comprueba el uso y la otra
 las señales que puede leer un buscador sin entrar en tu cuenta.
 
-## Cómo funciona
+<a name="cómo-funciona"></a>
+<h2 align="center">Cómo funciona</h2>
 
 <p align="center">
   <picture>
@@ -162,7 +168,18 @@ las señales que puede leer un buscador sin entrar en tu cuenta.
    exportar. La entrega distingue lo comprobado de lo pendiente. Compartir
    o publicar requiere otra autorización.
 
-## Casos de uso
+<p align="center">
+  <img src="assets/como-funciona.webp" width="540" alt="Una rana con auriculares sostiene un cable frente a una central de enchufes; una mano roja bloquea el último.">
+  <br><sub>Ilustración generada con IA en Google Flow para el paso de confirmación de permisos.</sub>
+</p>
+
+<a name="casos-de-uso"></a>
+<h2 align="center">Casos de uso</h2>
+
+<p align="center">
+  <img src="assets/casos-de-uso.webp" width="540" alt="Un caballo de ajedrez con anteojos cruza un collage con una claqueta, un jarrón, una ventana, pintura y tijeras.">
+  <br><sub>Collage generado con IA en Google Flow. Las dos demos que siguen tienen sus propias capturas.</sub>
+</p>
 
 ### Mostrar cómo quedaría un corte
 
@@ -191,7 +208,13 @@ fecha que elegís. Mirá la
 para ver cómo se acomoda el formulario. La página sigue siendo usable sin el
 3D: el movimiento explica el objeto, pero no es parte del cálculo.
 
-## Cómo usarlo
+<a name="cómo-usarlo"></a>
+<h2 align="center">Cómo usarlo</h2>
+
+<p align="center">
+  <img src="assets/como-usarlo.webp" width="540" alt="Un tucán con megáfono dirige una fila de pomos de pintura que suben por una escalera hacia un lienzo en blanco.">
+  <br><sub>Ilustración generada con IA en Google Flow para el primer pedido al asistente.</sub>
+</p>
 
 Desde la raíz de una [copia local](#instalación), abrí
 `demos/pulso-barberia/index.html` en un navegador. No hace falta una cuenta,
@@ -242,7 +265,13 @@ con una cotización visible de cero créditos; no se comparó el saldo antes y
 después. Consultá los [cambios registrados](CHANGELOG.md) y el
 [alcance del verificador](docs/mantenimiento.md#comprobaciones-antes-de-enviar-cambios).
 
-## Por qué usarlo
+<a name="por-qué-usarlo"></a>
+<h2 align="center">Por qué usarlo</h2>
+
+<p align="center">
+  <img src="assets/por-que-usarlo.webp" width="540" alt="Una lagartija elige una llave de la pared; otra queda sepultada bajo herramientas de papel.">
+  <br><sub>Collage generado con IA en Google Flow para la elección de herramientas.</sub>
+</p>
 
 Usalo cuando la entrega importa más que el nombre de la herramienta y todavía
 hay algo que decidir. Si vas a preparar un video corto para mostrar cómo
@@ -251,7 +280,13 @@ render. Si ya tenés la toma, podés revisar qué se va a cortar sin rehacer la
 filmación. Para una edición manual de varias pistas o un proyecto que ya tiene
 su propio flujo, seguí con tu editor y consultá solo la guía que te sirva.
 
-## Ventajas
+<a name="ventajas"></a>
+<h2 align="center">Ventajas</h2>
+
+<p align="center">
+  <img src="assets/ventajas.webp" width="540" alt="Un flamenco hace equilibrio sobre una pila de tarjetas junto a una caja fuerte cerrada.">
+  <br><sub>Ilustración generada con IA en Google Flow para la idea de trabajar sin tocar el original.</sub>
+</p>
 
 En `video-cut` podés recuperar un tramo de la propuesta sin sobrescribir la
 fuente. La suite comprueba que una aprobación quede ligada a la revisión y el
@@ -261,10 +296,11 @@ renderizó aunque no tengas instalado el motor. Pulso, por su parte, permite
 separar la prueba del calendario de la animación WebGL, y la captura móvil
 muestra el cálculo con un caso que podés repetir.
 
-## Límites y riesgos
+<a name="límites-y-riesgos"></a>
+<h2 align="center">Límites y riesgos</h2>
 
 <p align="center">
-  <img src="assets/limites.webp" width="560" alt="Bulldog con chaleco de púas y una pata levantada junto a una barrera con candado y cinta amarilla y negra.">
+  <img src="assets/limites.webp" width="540" alt="Bulldog con chaleco de púas y una pata levantada junto a una barrera con candado y cinta amarilla y negra.">
   <br><sub>Ilustración de IA en Google Flow para los límites de permisos y alcance.</sub>
 </p>
 
@@ -285,7 +321,13 @@ muestra el cálculo con un caso que podés repetir.
   Una revisión pública de SEO no comprueba indexación real ni promete alcanzar
   una posición en resultados de búsqueda.
 
-## Requisitos
+<a name="requisitos"></a>
+<h2 align="center">Requisitos</h2>
+
+<p align="center">
+  <img src="assets/requisitos.webp" width="540" alt="Un cocodrilo cocinero revisa una lista junto a un rollo de película, un engranaje, un frasco de cables y un cubo.">
+  <br><sub>Ilustración generada con IA en Google Flow para los requisitos de cada ruta.</sub>
+</p>
 
 Para leer o probar Pulso alcanza un navegador con JavaScript. WebGL se usa
 para la vista 3D; hay alternativas estáticas con WebGL desactivado o movimiento
@@ -307,7 +349,13 @@ lo que quieras hacer:
   de CPU o GPU. Antes de un trabajo pesado, comprobá que haya al menos 2500
   MiB disponibles con `free -m` y ejecutá un trabajo por vez.
 
-## Instalación
+<a name="instalación"></a>
+<h2 align="center">Instalación</h2>
+
+<p align="center">
+  <img src="assets/instalacion.webp" width="540" alt="Una rata mecánica desliza un cajón iluminado en un gabinete con ranuras vacías.">
+  <br><sub>Viñeta generada con IA en Google Flow para la instalación por pieza.</sub>
+</p>
 
 ### Manual
 
@@ -349,7 +397,13 @@ qué cambió. No reemplaces nada si el destino ya existe.
 No hay un instalador general. Los pasos y dependencias por pieza están en sus
 manuales; las demos con exportaciones incluidas se pueden consultar primero.
 
-## Qué incluye
+<a name="qué-incluye"></a>
+<h2 align="center">Qué incluye</h2>
+
+<p align="center">
+  <img src="assets/que-incluye.webp" width="540" alt="Edificio abierto en corte: un búho mira por la ventana, un zorro pinta, un oso esculpe y un ratón maneja un proyector.">
+  <br><sub>Ilustración generada con IA en Google Flow para el inventario del taller.</sub>
+</p>
 
 - [`skills/`](skills/): las instrucciones de creative-studio y cinematic-landing
   y el enlace de trabajo a Watch en video-watcher. Taste, Impeccable y Watch
@@ -374,25 +428,40 @@ cubren y dejá el cambio fechado en el [changelog](CHANGELOG.md). La
 [workflow](.github/workflows/check.yml) corre el verificador y una selección de
 pruebas de configuración de `video-cut`, sin cuenta de Flow ni worker real.
 
-## Agradecimientos
+<a name="agradecimientos"></a>
+<h2 align="center">Agradecimientos</h2>
 
-[CalvoDev](https://github.com/CalvoDevs) reúne las herramientas y las demos.
-El conector de imágenes parte del trabajo de [GTAI-1](https://github.com/GTAI-1/flow-mcp).
-[Motion Canvas](https://motioncanvas.io/) se usó para las animaciones y
-[Three.js](https://threejs.org/) para la demo web.
-[Mario Ortiz Valenzuela](https://www.youtube.com/watch?v=TAOh0HiG_1s) inspiró
-la guía cinematográfica; Pulso usa un diseño y contenido propios. El diagrama
-se exportó con [Archify](https://github.com/tt-a1i/archify), a partir del flujo
-que describe la skill.
+<p align="center">
+  <img src="assets/agradecimientos.webp" width="540" alt="Una multitud levanta a un pelícano frente a un escenario con serpentinas y papel picado.">
+  <br><sub>Afiche generado con IA en Google Flow para los agradecimientos.</sub>
+</p>
 
-Si tu trabajo termina en YouTube, [agent-youtube](https://github.com/CalvoDevs/agent-youtube)
-cubre el borrador y los metadatos de ese canal. Para preparar la publicación
-de un repositorio, [Post-GitHub](https://github.com/CalvoDevs/post-github) cubre
-portada, estructura y comprobaciones. Encontrá más material en el
-[canal de CalvoDev](https://www.youtube.com/@Calvo-Dev) y en la
-[Wiki](https://wiki.rdktech.us/).
+### Código y referencias
 
-## Licencia
+- [Creative-stack](https://github.com/CalvoDevs/Creative-stack), de CalvoDev ([MIT](LICENSE) para el trabajo original): reúne las guías, las herramientas y las demos.
+- [flow-mcp](https://github.com/GTAI-1/flow-mcp), de GTAI-1 ([ISC](tools/flow-images/LICENSE)): código de origen del conector de imágenes.
+- [Motion Canvas](https://motioncanvas.io/), del equipo de Motion Canvas ([MIT](https://github.com/motion-canvas/motion-canvas/blob/main/LICENSE)): motor de la portada y el explicador.
+- [Three.js](https://threejs.org/), de Ricardo Cabello y colaboradores ([MIT](demos/pulso-barberia/THREE-LICENSE.txt)): vista 3D de Pulso Barbería.
+- [Mario Ortiz Valenzuela](https://www.youtube.com/watch?v=TAOh0HiG_1s) ([términos de YouTube](https://www.youtube.com/t/terms)): referencia para la guía cinematográfica; Pulso usa un diseño y contenido propios.
+- [Archify](https://github.com/tt-a1i/archify), de tt-a1i (Apache-2.0, [revisión fijada](https://github.com/tt-a1i/archify/tree/d6b0f71f25a3337ed2fcd09c973cacf67be7baba)): exportó el diagrama a partir del flujo descrito en la skill.
+
+### Arte y tipografía
+
+- [Google Flow](https://flow.google.com/), de Google ([términos del servicio](https://policies.google.com/terms?hl=es)): herramienta con la que se generaron las ilustraciones de IA, incluido el collage de portada.
+- [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic), de Google ([SIL OFL 1.1](demos/portada/OFL-Noto.txt)): trazados del subtítulo de portada.
+- [Arte de marca](docs/brand/calvodev-logo.png), provisto por [CalvoDev](https://github.com/CalvoDevs): logo de portada y cartel de bienvenida de Discord, separados de la licencia del código.
+
+Consultá [THIRD-PARTY.md](THIRD-PARTY.md) para los avisos y el
+[inventario de arte](assets/README.md) para las fuentes, los prompts y las
+exportaciones.
+
+### Otros proyectos de CalvoDev
+
+- [agent-youtube](https://github.com/CalvoDevs/agent-youtube), de CalvoDev ([MIT](https://github.com/CalvoDevs/agent-youtube/blob/main/LICENSE) para el código): cubre el borrador y los metadatos de YouTube.
+- [Post-GitHub](https://github.com/CalvoDevs/post-github), de CalvoDev ([MIT](https://github.com/CalvoDevs/post-github/blob/main/LICENSE) para el código): cubre portada, estructura y comprobaciones para publicar un repositorio.
+
+<a name="licencia"></a>
+<h2 align="center">Licencia</h2>
 
 El trabajo original de Creative-stack se distribuye bajo [MIT](LICENSE),
 © 2026 CalvoDev, salvo donde figure otra licencia. Las skills creative-studio y
@@ -400,3 +469,14 @@ cinematic-landing conservan Apache-2.0; `flow-images` conserva ISC. Consultá
 [THIRD-PARTY.md](THIRD-PARTY.md) para los avisos, las fuentes tipográficas y el
 material con atribución propia, y [el inventario de imágenes](assets/README.md)
 para distinguir ilustraciones de IA, exportaciones y capturas.
+
+<a name="comunidad"></a>
+<h2 align="center">Comunidad</h2>
+
+Sumate a [Discord](https://discord.gg/gbRjqCsv7), mirá [YouTube](https://www.youtube.com/@Calvo-Dev), leé la [Wiki](https://wiki.rdktech.us/) o encontrá a [CalvoDev en GitHub](https://github.com/CalvoDevs).
+
+<p align="center">
+  <a href="https://discord.gg/gbRjqCsv7"><img src="docs/brand/calvodev-community.jpg" width="600" alt="Cartel de bienvenida del Discord de CalvoDev con un retrato celeste sobre un circuito."></a>
+  <br>
+  <sub>Ilustración de bienvenida provista por CalvoDev.</sub>
+</p>

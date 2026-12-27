@@ -1,8 +1,11 @@
 # Arte y diagramas de Creative Stack
 
-Las ilustraciones se generaron con IA en Google Flow. Sus copias WebP tienen
-1600 píxeles de ancho y se exportaron sin los metadatos de los originales.
-Las capturas de las demos, en cambio, muestran un render o una página real.
+Las ilustraciones se generaron con IA en Google Flow. La tabla conserva el
+inventario de la primera edición; sus siete ilustraciones tienen 1600 píxeles
+de ancho. El [manifiesto de las nueve ilustraciones nuevas](ilustraciones.md)
+registra sus prompts, trabajos y copias WebP de 1200 píxeles de ancho. Las
+copias no traen metadatos de origen. Las capturas de las demos, en cambio,
+muestran un render o una página real.
 
 | Archivo | Qué muestra |
 | --- | --- |
@@ -16,10 +19,61 @@ Las capturas de las demos, en cambio, muestran un render o una página real.
 | [Animación](animacion.webp) | Gallos de varios colores corren con botas. |
 | [Límites](limites.webp) | Un bulldog con chaleco de púas junto a una barrera cerrada. |
 
-La portada animada dura cinco segundos y se repite en bucle. El título y el
-subtítulo están completos desde el primer fotograma. El
-[proyecto de Motion Canvas](../demos/portada/README.md) contiene la ilustración
-de origen, las máscaras de corte y los pasos para renderizar el GIF y el WebP.
+## Portada del README
+
+La portada conserva el collage y el bucle de cinco segundos. El título, el
+subtítulo y el [logo provisto por CalvoDev](../docs/brand/calvodev-logo.png)
+quedan fijos. El logo y el cartel de Comunidad son arte de marca de CalvoDev,
+separado de la licencia MIT del código.
+
+La copia fija de 1600 × 900 se compone con el [collage de origen][collage] y
+el [título en SVG][titulo]. El GIF de 768 × 432 usa los 40 fotogramas del
+[render original de Motion Canvas][render]: el lado izquierdo se recompone
+con el collage y el título fijos; el lado derecho conserva el movimiento del
+render. El logo se coloca sobre el papel amarillo debajo del subtítulo, fuera
+del recorrido de los recortes. No cambiaron el proyecto de Motion Canvas ni
+su hoja de fotogramas. El prompt original de la portada no está disponible.
+
+Para reconstruir las dos copias de este README desde la raíz, usá FFmpeg
+7.1.6 con `librsvg` y `libwebp`. Revisá que `free -m` muestre al menos 2500
+MiB disponibles. Las salidas quedan en el directorio temporal para revisar
+antes de reemplazar las del README:
+
+```sh
+scratch=$(mktemp -d -p /var/tmp) && export TMPDIR="$scratch"
+logo=docs/brand/calvodev-logo.png
+render=demos/portada/output/portada.gif
+
+ffmpeg -nostdin -v error -i demos/portada/explosion-pop.jpg \
+  -i demos/portada/titulo.svg -filter_complex_threads 2 -filter_complex \
+  '[0:v]scale=1600:900:flags=lanczos[base];
+   [1:v]scale=652:422:flags=lanczos,format=rgba[titulo];
+   [base][titulo]overlay=42:214:format=auto[v]' \
+  -map '[v]' -frames:v 1 -update 1 "$scratch/pose.png"
+ffmpeg -nostdin -v error -i "$scratch/pose.png" -i "$logo" \
+  -filter_complex_threads 2 -filter_complex \
+  '[1:v]scale=296:296:flags=lanczos,format=rgba[marca];
+   [0:v][marca]overlay=456:602:format=auto[v]' \
+  -map '[v]' -map_metadata -1 -frames:v 1 -c:v libwebp -preset picture \
+  -quality 85 -threads 2 -update 1 "$scratch/portada.webp"
+ffmpeg -nostdin -v error -i "$scratch/pose.png" -filter_threads 2 \
+  -vf 'scale=768:432:flags=lanczos,crop=340:432:0:0' \
+  -frames:v 1 -update 1 "$scratch/titulo-fijo.png"
+filtro='[0:v]scale=768:432:flags=lanczos[base];[base][1:v]overlay=0:0:format=auto[fijo];[2:v]scale=142:142:flags=lanczos,format=rgba[marca];[fijo][marca]overlay=219:289:format=auto'
+ffmpeg -nostdin -v error -i "$render" -i "$scratch/titulo-fijo.png" \
+  -i "$logo" -filter_complex_threads 2 -filter_complex \
+  "$filtro,palettegen=max_colors=128:stats_mode=full[pal]" \
+  -map '[pal]' -frames:v 1 -update 1 "$scratch/paleta.png"
+ffmpeg -nostdin -v error -i "$render" -i "$scratch/titulo-fijo.png" \
+  -i "$logo" -i "$scratch/paleta.png" -filter_complex_threads 2 \
+  -filter_complex "$filtro[compuesto];
+    [compuesto][3:v]paletteuse=dither=none:diff_mode=rectangle[v]" \
+  -map '[v]' -map_metadata -1 -fps_mode passthrough -an -loop 0 "$scratch/portada.gif"
+```
+
+[collage]: ../demos/portada/explosion-pop.jpg
+[titulo]: ../demos/portada/titulo.svg
+[render]: ../demos/portada/output/portada.gif
 
 Las [capturas de Pulso](../demos/pulso-barberia/README.md#qué-muestran-las-capturas)
 se hicieron al abrir la demo en un navegador; el
@@ -54,7 +108,7 @@ Para convertir otra ilustración original a WebP con FFmpeg:
 
 ```sh
 ffmpeg -i original.jpg -map_metadata -1 -frames:v 1 \
-  -vf 'scale=1600:-2:flags=lanczos' -c:v libwebp -preset picture \
+  -vf 'scale=1200:-2:flags=lanczos' -c:v libwebp -preset picture \
   -quality 83 -update 1 imagen.webp
 ```
 
