@@ -1,0 +1,28 @@
+#!/usr/bin/env bash
+# Ejecutar desde hyperframes/ con TMPDIR ya fijado.
+set -eu
+chrome=$(command -v -- "${CHROME_PATH:-google-chrome}" || true)
+if [[ -z "$chrome" && -z "${CHROME_PATH:-}" ]]; then
+  chrome=$(command -v chromium || true)
+fi
+if [[ ! -f "$chrome" || ! -x "$chrome" ]]; then
+  printf 'No se encontró Chrome. Indicá CHROME_PATH.\n' >&2
+  exit 1
+fi
+if ! command -v bwrap >/dev/null; then
+  printf 'Falta Bubblewrap (bwrap).\n' >&2
+  exit 1
+fi
+if [[ ! -x ./node_modules/.bin/hyperframes ]]; then
+  printf 'Faltan las dependencias de Node. Ejecutá npm ci.\n' >&2
+  exit 1
+fi
+: "${TMPDIR:?Usá un directorio creado con mktemp -d -p /var/tmp}"
+mkdir -p output
+exec bash ./heavy bwrap --unshare-net --die-with-parent --ro-bind / / \
+  --bind "$TMPDIR" "$TMPDIR" --bind "$PWD/output" "$PWD/output" \
+  --proc /proc --dev /dev -- env -i PATH="$PATH" HOME="$TMPDIR" TMPDIR="$TMPDIR" \
+  HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1 HYPERFRAMES_SKIP_SKILLS=1 \
+  HYPERFRAMES_NO_UPDATE_CHECK=1 HYPERFRAMES_NO_AUTO_INSTALL=1 \
+  HYPERFRAMES_BROWSER_PATH="$(realpath -- "$chrome")" \
+  ./node_modules/.bin/hyperframes "$@"
