@@ -81,6 +81,17 @@ se hicieron al abrir la demo en un navegador; el
 fotogramas del explicador renderizado. Sus respectivos README describen el
 alcance de cada ejemplo.
 
+## Capturas y renders de las pruebas
+
+| Archivo | Qué muestra |
+| --- | --- |
+| [Poses de Kinfield](capturas/kinfield-poses.webp) | Tres fotogramas de la [escena original de Blender](../demos/kinfield/shot.py), rotulados «Armada», «Separada» y «Rearmada». |
+| [Movimiento de Kinfield](capturas/kinfield-movimiento.gif) | Bucle de 336 × 378 píxeles a 20 fps del mismo render de Blender, con la subida y bajada de la pantalla y el difusor. |
+| [Baúl en el render y en la web](capturas/baul-render-y-web.webp) | Render de Cycles con CUDA y captura en Chrome del GLB de la [prueba de `web-asset`](../tools/web-asset/README.md). Modelo CC0 de Poly Haven y material Wood049 de ambientCG, también CC0. |
+| [Página de Kinfield](capturas/kinfield-pagina.webp) | Vistas de escritorio y móvil emulado del capítulo «Separated» de la [demo Kinfield](../demos/kinfield/README.md), capturadas en Chrome. |
+| [Vistas de UI Unslopper](capturas/ui-unslopper-vistas.webp) | Portada de [Pulso Barbería](../demos/pulso-barberia/README.md) en escritorio y móvil emulado, capturada con [UI Unslopper](../skills/ui-unslopper/README.md) y las opciones `--viewport both --theme light`. |
+| [Clip vertical: crop y fit](capturas/shorts-crop-y-fit.webp) | Fotograma del segundo 8,6 del [explicador de edición](../demos/explicador-edicion/output/video.mp4) en los dos encuadres de `video-cut`. El texto pertenece al video mudo de origen; no hay SRT. |
+
 ## Diagrama del flujo
 
 El [archivo de trabajo](flujo.workflow.json) define los pasos y las flechas.

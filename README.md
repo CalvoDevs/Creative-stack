@@ -121,6 +121,62 @@ revisión con `clip`](tools/video-cut/README.md#shorts-reels-y-tiktok) y aprobá
 la vista previa antes de exportar. [yt-mejoras](skills/yt-mejoras/SKILL.md)
 ayuda a elegir el tramo y revisar la entrega para YouTube.
 
+#### Exportar un clip vertical con `video-cut`
+
+<p align="center">
+  <a href="assets/capturas/shorts-crop-y-fit.webp"><img src="assets/capturas/shorts-crop-y-fit.webp" width="520" alt="Dos versiones verticales del mismo cuadro: crop muestra de cerca la laptop con el cartel Aprobado; fit conserva la laptop y el texto Aprobás, Se quita la pausa, entre franjas negras."></a>
+  <br><sub>Fotograma del segundo 8,6 del <a href="demos/explicador-edicion/output/video.mp4">explicador de edición</a>, después de reencuadrar el mismo tramo con video-cut. El texto ya estaba dibujado en el video original, que no tiene audio ni SRT.</sub>
+</p>
+
+`clip` crea una revisión en **1080 × 1920** a partir de un tramo del original.
+`crop` llena el cuadro recortando los lados; podés mover el encuadre horizontal
+con `--position`. `fit` conserva todo el ancho y agrega franjas negras arriba
+y abajo. Elegí `fit` si necesitás que se lea una diapositiva entera. Cuando hay
+palabras alineadas en el tramo, los subtítulos se incrustan después del
+reencuadre y también se entregan en un SRT separado.
+
+Seguí la [configuración de `video-cut`](tools/video-cut/README.md#configuración)
+y usá `cut_video` como en la guía. Para la imagen se importó el MP4 como
+`explainer` y se recortó el tramo de los segundos 8 a 9 en los dos modos:
+
+```sh
+cut_video clip explainer 8 9 --framing crop --position 82
+cut_video clip explainer 8 9 --framing fit
+```
+
+El explicador es mudo, así que no hizo falta transcribirlo. Para una toma con
+voz, transcribila primero. Abrí la vista previa con el número de revisión que
+imprime `clip`. Si cambiás el encuadre, revisá y aprobá la nueva versión. La
+exportación entrega el mismo MP4 de la revisión que aprobaste.
+
+En una prueba aparte, el 29 de diciembre de 2026, pasaron 52 casos de la suite
+de `video-cut` y se comprobó que los subtítulos se leían en un cuadro de `fit`
+con voz sintética. Quedaron sin probar una grabación de cámara real, la
+ejecución remota del clip y su reproducción dentro de las apps de destino.
+El OTIO conserva el tramo del original; el reencuadre y los subtítulos
+incrustados quedan en el MP4.
+
+#### Qué agrega `yt-mejoras` para YouTube
+
+La skill [yt-mejoras](skills/yt-mejoras/SKILL.md) viene en este repo. Cargá
+primero la ruta correspondiente de [agent-youtube](https://github.com/CalvoDevs/agent-youtube)
+y después abrí `SKILL.md` y la ficha que necesites. Esta skill no tiene
+dependencias propias. Prepara notas o borradores; el clip se hace en el editor.
+
+| Ruta | Qué agrega |
+| --- | --- |
+| `yt-audit` | Revisa el embudo por fuente de tráfico con exportaciones de YouTube Studio. Deja sin completar los datos que no están. |
+| `yt-retention` | Revisa qué se ve y qué se oye alrededor de cada pico y anota una hipótesis con su marca de tiempo. |
+| `yt-package` | Propone hasta tres miniaturas, incluida la base, con el título fijo y una variable visual por comparar. No inicia la prueba. |
+| `yt-seo` | Revisa subtítulos, idioma, público, tarjetas y pantalla final. Si se comparan términos en Trends, informa interés relativo, no volumen. |
+| `yt-viral` y `yt-plan` | Buscan preguntas o formatos que el canal todavía no cubrió y separan las ideas duraderas de las que tienen fecha de vencimiento. |
+| `yt-shorts` | Busca tramos en ventanas solapadas de la transcripción, evita repetir el mismo momento y conserva los tiempos del original. |
+| `yt-edit` | Anota el origen, la licencia y las restricciones de cada plano de apoyo propuesto. |
+| Reutilización a pedido | Redacta un borrador para el destino que le indiques a partir del material autorizado. |
+
+No se probó `yt-mejoras` en una ejecución del agente con datos reales. La
+skill no inicia sesión, no cambia nada en Studio y no sube ni publica videos.
+
 ### Modelar y revisar un objeto 3D
 
 <p align="center">
@@ -135,6 +191,51 @@ forma; para comprobar la escala o girar el objeto necesitás abrir el GLB.
 Para preparar un modelo CC0 para un sitio, seguí [web-asset](tools/web-asset/README.md):
 conservá la escena de Blender y validá una copia del GLB antes de abrirla en
 tu visor. Las pruebas no cubren piezas de fabricación.
+
+#### Kinfield: la lámpara original de Blender
+
+<p align="center">
+  <a href="assets/capturas/kinfield-poses.webp"><img src="assets/capturas/kinfield-poses.webp" width="680" alt="Tres poses de una lámpara verde, rotuladas Armada, Separada y Rearmada. En el centro, la pantalla y el disco difusor quedan suspendidos sobre el pie."></a>
+  <br><sub>Tres fotogramas del modelo original renderizado en Blender. Abrí la imagen para mirar de cerca cómo se separan las piezas en el cuadro del medio.</sub>
+</p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-reduced-motion: reduce)" srcset="demos/kinfield/poster.webp">
+    <img src="assets/capturas/kinfield-movimiento.gif" width="336" alt="La pantalla verde y el difusor claro se levantan del pie de la lámpara y vuelven a su lugar; la secuencia se repite.">
+  </picture>
+  <br><sub>Bucle del render de Blender, recortado alrededor de la lámpara a 336 × 378 píxeles y 20 fps. Con movimiento reducido se muestra el póster fijo.</sub>
+</p>
+
+El archivo [`shot.py`](demos/kinfield/shot.py) construye la lámpara en Blender,
+le asigna materiales, coloca las luces y anima las piezas con fotogramas clave.
+Seguí las [instrucciones de la escena](demos/kinfield/README.md#escena-editable)
+para sacar primero una imagen y revisar el modelo. Si querés reproducir la
+secuencia, agregá `--animate` como indica la guía: Blender renderiza 47 cuadros
+a 24 fps. Los cuadros sirven para ver cómo se separan las piezas; la escena
+no verifica tolerancias de fabricación.
+
+#### Un baúl CC0 del render al navegador
+
+<p align="center">
+  <a href="assets/capturas/baul-render-y-web.webp"><img src="assets/capturas/baul-render-y-web.webp" width="680" alt="El mismo baúl cerrado con asa de cuerda en dos vistas: Render · Blender a la izquierda, con madera clara, y GLB · Web a la derecha, con vetas más marcadas."></a>
+  <br><sub>En el render de Cycles con CUDA (izquierda), la madera se ve mucho más clara, casi blanca. En el GLB abierto en Chrome (derecha), se ve marrón.</sub>
+</p>
+
+La [receta de `web-asset`](tools/web-asset/README.md) parte del modelo CC0
+`wooden_crate_01` de Poly Haven. En Blender se aplicó el material CC0 Wood049
+de ambientCG. Para repetir la prueba, seguí la descarga y exportación que
+indica la receta: guardá el `.blend`, exportá un GLB y usá glTF Transform
+para optimizar y validar una copia. El modelo y las texturas se descargan
+aparte; acá se incluyen las imágenes del resultado.
+
+En la prueba del 29 de diciembre de 2026, el GLB pasó de **3,81 MB a 498,91 KB**
+(de 3.805.136 a 498.908 bytes). El validador no dio errores y dejó tres avisos
+por tangentes que genera el visor.
+La comparación sirve para comprobar la forma del baúl y que se vea la veta
+en las dos vistas. No verifica que el color coincida. Si cambiás de visor o
+de modelo, volvé a revisar la escala y el material: la validación del archivo
+no comprueba cómo se ve.
 
 ### Diseñar un sitio o comprobarlo después de un cambio
 
@@ -152,6 +253,54 @@ Para auditar una URL sin editarla, usá [UI Unslopper](skills/ui-unslopper/READM
 compara escritorio y móvil con capturas, datos del DOM y axe-core. La
 [guía de pedidos](docs/guia.md#web-diseño-y-revisión) separa esa auditoría de
 la comprobación de un rediseño y del SEO.
+
+#### Kinfield: una página que mueve la lámpara al bajar
+
+<p align="center">
+  <a href="assets/capturas/kinfield-pagina.webp"><img src="assets/capturas/kinfield-pagina.webp" width="680" alt="Capítulo 02, Separated: en escritorio, el título Give the shade room está al lado de la lámpara desarmada; en móvil queda debajo."></a>
+  <br><sub>Dos capturas del mismo capítulo de Kinfield, hechas en Chrome en escritorio y móvil emulado. La pantalla y el difusor quedan suspendidos sobre el pie.</sub>
+</p>
+
+`cinematic-landing` documenta cómo ligar el avance de un video al scroll.
+Kinfield usa dos MP4 locales del render de Blender: uno para separar las
+piezas y otro para volver a armarlas. Para probarlo, desde la raíz del clon
+levantá `python3 -m http.server --bind localhost 8000` y abrí
+<http://localhost:8000/demos/kinfield/> en Chrome. Bajá hasta «Separated»
+y volvé hacia arriba para ver el movimiento en reversa. Detené el servidor
+con `Ctrl+C` cuando termines. Si solo querés leer los capítulos y ver el
+póster, abrí `demos/kinfield/index.html` directamente.
+
+El 29 de diciembre de 2026, la [verificación de la demo](demos/kinfield/README.md#verificación-local)
+pasó con vistas de 1440 × 900 y 390 × 844. Se probaron los saltos de scroll, la
+vuelta hacia arriba y el recorrido estático con movimiento reducido, ahorro
+de datos simulado o un clip que no carga. Es una prueba técnica del
+reproductor y del texto que lo acompaña. Quedaron sin probar Safari y los
+teléfonos físicos.
+
+#### UI Unslopper: auditar una URL sin modificarla
+
+<p align="center">
+  <a href="assets/capturas/ui-unslopper-vistas.webp"><img src="assets/capturas/ui-unslopper-vistas.webp" width="680" alt="Portada de Pulso Barbería con una máquina de corte violeta. En escritorio queda al lado de Cada línea cuenta; en móvil aparece encima del título y del botón para calcular el próximo corte."></a>
+  <br><sub>UI Unslopper capturó la portada de Pulso Barbería en Chrome, en escritorio y móvil emulado.</sub>
+</p>
+
+UI Unslopper junta capturas, medidas del DOM, resultados de axe-core y
+muestras de navegación por teclado. Para repetir la captura, serví
+[Pulso en tu equipo](demos/pulso-barberia/README.md#abrir-la-demo-y-calcular-una-fecha),
+seguí la [preparación del recolector](skills/ui-unslopper/README.md#preparación)
+(Linux, Node.js 22+ y Chrome) y corré desde `skills/ui-unslopper`:
+
+```sh
+node scripts/collect.mjs http://127.0.0.1:8000/ --viewport both --theme light
+```
+
+También podés pasar otra URL que tengas permiso de auditar. Leé `summary.json`
+antes de `evidence.json` y mirá las dos capturas: en Pulso, por ejemplo, se
+ve cómo la máquina pasa de estar al lado del título a quedar encima.
+La [rúbrica](skills/ui-unslopper/references/rubric.md) sirve para priorizar
+los hallazgos de diseño, uso y accesibilidad y proponer correcciones. La
+herramienta no edita la página ni certifica WCAG; sus comprobaciones de
+teclado no reemplazan una prueba con lectores de pantalla.
 
 <a name="cómo-funciona"></a>
 <h2 align="center">Cómo funciona</h2>
