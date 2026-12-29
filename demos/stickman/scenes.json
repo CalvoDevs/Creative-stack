@@ -1,0 +1,131 @@
+[
+  {
+    "pose": "wave",
+    "position": [
+      -271,
+      0
+    ],
+    "title": [
+      "Dejá una pista"
+    ],
+    "label": "AL CERRAR EL EDITOR",
+    "screen": [
+      "TODO: arreglar",
+      "el filtro",
+      "¿Por dónde empiezo?"
+    ],
+    "narration": "Cerrás el editor dejando un pendiente: arreglar el filtro. Al otro día, esa nota no alcanza.",
+    "estimate": 5.6
+  },
+  {
+    "pose": "think",
+    "position": [
+      -270,
+      0
+    ],
+    "title": [
+      "Un ejemplo",
+      "que falla"
+    ],
+    "label": "ANOTÁ LA ENTRADA",
+    "screen": [
+      "Búsqueda: «Café»",
+      "Resultado: ninguno",
+      "En la lista: cafe"
+    ],
+    "narration": "Antes de irte, anotá una entrada que falle. Busqué café con tilde y no apareció.",
+    "estimate": 4.7
+  },
+  {
+    "pose": "point",
+    "position": [
+      -275,
+      0
+    ],
+    "title": [
+      "Lo que",
+      "debería salir"
+    ],
+    "label": "ENTRADA → RESULTADO",
+    "screen": [
+      [
+        "ENTRADA",
+        "Café"
+      ],
+      [
+        "ESPERABA",
+        "cafe"
+      ],
+      [
+        "OBTUVE",
+        "nada"
+      ]
+    ],
+    "narration": "Al lado, escribí el resultado esperado. Tiene que encontrar café, aunque en la lista esté sin tilde.",
+    "estimate": 5.3
+  },
+  {
+    "pose": "walk",
+    "position": [
+      -265,
+      0
+    ],
+    "title": [
+      "De la nota",
+      "a la prueba"
+    ],
+    "label": "PRIMER PASO AL VOLVER",
+    "screen": [
+      "test: buscar «Café»",
+      "espera: [«cafe»]"
+    ],
+    "narration": "Mañana abrís la nota y copiás ese ejemplo en una prueba. Corré la prueba antes de cambiar el filtro.",
+    "estimate": 5.8
+  },
+  {
+    "pose": "celebrate",
+    "position": [
+      -264,
+      0
+    ],
+    "title": [
+      "Ya sabés",
+      "qué probar"
+    ],
+    "label": "DESPUÉS DEL ARREGLO",
+    "screen": [
+      "✓ Café → cafe",
+      "✓ cafe → cafe"
+    ],
+    "narration": "Cuando pase, probá también sin tilde. Guardá los dos casos junto al filtro.",
+    "estimate": 4.6
+  },
+  {
+    "pose": "idle",
+    "position": [
+      -264,
+      0
+    ],
+    "title": [
+      "El próximo",
+      "pendiente"
+    ],
+    "label": "NOTA PARA MAÑANA",
+    "screen": [
+      [
+        "Entrada",
+        "…"
+      ],
+      [
+        "Esperaba",
+        "…"
+      ],
+      [
+        "Obtuve",
+        "…"
+      ]
+    ],
+    "narration": "Para tu próximo pendiente, dejá una entrada, lo que esperabas y lo que salió.",
+    "estimate": 4.7
+  }
+]
