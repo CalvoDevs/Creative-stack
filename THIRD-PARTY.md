@@ -19,6 +19,20 @@ contenido.
 | Trazados de Noto Sans Condensed Bold en la portada | SIL Open Font License 1.1 | [Aviso de Noto Sans](demos/portada/OFL-Noto.txt). |
 | Trazado del diagrama exportado con Archify | Apache-2.0 para el exportador; avisos de origen en los SVG | [Archify, revisión fijada](https://github.com/tt-a1i/archify/tree/d6b0f71f25a3337ed2fcd09c973cacf67be7baba) y [fuentes y exportaciones del flujo](assets/README.md#diagrama-del-flujo). |
 
+| Skills ui-unslopper y yt-mejoras | Apache-2.0 | [Licencia de ui-unslopper](skills/ui-unslopper/LICENSE) y [licencia de yt-mejoras](skills/yt-mejoras/LICENSE); las referencias adaptadas tienen avisos separados. |
+| MotionSites cinematic-scroll: ejemplos y adaptación del reproductor | MIT | [Aviso incluido](skills/cinematic-landing/references/motionsites/LICENSE), [fuente y revisión exacta](skills/cinematic-landing/references/motionsites/SOURCE.md). |
+| mp4box 0.5.2 | BSD-3-Clause | [Paquete original](https://www.npmjs.com/package/mp4box/v/0.5.2), [versión de origen](https://github.com/gpac/mp4box.js/tree/v0.5.2) y [avisos incluidos](skills/cinematic-landing/references/motionsites/vendor/LICENSE). |
+
+| Fuente externa | Licencia | Revisión y uso |
+| --- | --- | --- |
+| claude-youtube | MIT | [6b4b9d94](https://github.com/agricidaniel/claude-youtube/tree/6b4b9d94c3b2c0f07058610a7d241fb2cea53c1e), [aviso original](skills/yt-mejoras/notices/claude-youtube.txt). Se adaptan guías, no el paquete. |
+| AI-Youtube-Shorts-Generator | MIT | [c37c47be](https://github.com/Anil-matcha/AI-Youtube-Shorts-Generator/tree/c37c47be524451ce0cb961dcf6d607f15ccf89ff), [aviso original](skills/yt-mejoras/notices/AI-Youtube-Shorts-Generator.txt). Ideas de selección y formato vertical, sin el servicio externo. |
+| MoneyPrinterTurbo | MIT | [f7045ec6](https://github.com/harry0703/MoneyPrinterTurbo/tree/f7045ec6bbfebfcc670db2033c3ba238d96e1f58), [aviso original](skills/yt-mejoras/notices/MoneyPrinterTurbo.txt). Idea de registrar el origen del B-roll. |
+| axe-core | MPL-2.0 | [4.11.1](https://www.npmjs.com/package/axe-core/v/4.11.1), licencia según el manifiesto del paquete y versión fijada en [package-lock.json](skills/ui-unslopper/package-lock.json). Se instala por separado. |
+| Poly Haven: `wooden_crate_01` | CC0-1.0 | [Ficha del modelo](https://polyhaven.com/a/wooden_crate_01), [licencia](https://polyhaven.com/license). La API identifica la versión 1K y su manifiesto por archivo; no hay un commit de catálogo fijado. |
+| ambientCG: Wood049 | CC0-1.0 | [Ficha del material](https://ambientcg.com/view?id=Wood049), [licencia](https://docs.ambientcg.com/license/). La receta usa la descarga 1K JPG; no se distribuyen mapas ni se fija un commit de catálogo. |
+| glTF Transform CLI | MIT | [Publicación 4.5.1](https://www.npmjs.com/package/@gltf-transform/cli/v/4.5.1), [código de esa versión](https://github.com/donmccurdy/glTF-Transform/tree/v4.5.1). Se instala por separado. |
+
 <!-- markdownlint-enable MD013 -->
 
 [video-cut](tools/video-cut/LICENSE) tiene su propia copia de la licencia MIT de

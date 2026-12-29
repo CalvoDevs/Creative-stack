@@ -57,6 +57,24 @@ cut_video render mi-toma v1
 
 Los archivos quedan en `<job_root>/mi-toma/deliverables/v1/`. El OTIO apunta a la copia verificada del original. Si el worker no está disponible, el comando de transcripción termina con error. Vuelve a ejecutarlo cuando el worker esté disponible. Con una transcripción ya guardada puedes previsualizar y renderizar en el equipo local. Un error de identidad o autenticación SSH bloquea la operación; no activa el respaldo local.
 
+## Shorts, Reels y TikTok
+
+Después de `ingest` y `transcribe --language es`, crea una revisión para el intervalo que quieras publicar. Si usas `yt-shorts` para elegirlo, pasa los segundos del **original**, no los del montaje horizontal.
+
+```sh
+cut_video clip mi-toma 12.4 38 --framing crop --position 65
+cut_video preview mi-toma v2
+# Después de que la persona haya visto y aprobado v2:
+cut_video approve mi-toma v2
+cut_video render mi-toma v2
+```
+
+Usa la revisión que imprime `clip` en lugar de `v2`. `crop` llena el cuadro para una persona a cámara: `--position` va de 0 (izquierda) a 100 (derecha), con 50 por defecto; el recorte vertical queda centrado. `fit` es el valor por defecto y conserva toda la imagen con márgenes negros: úsalo para código, diapositivas o varias caras. El inicio es inclusivo, el fin es exclusivo y ambos se ajustan al fotograma más cercano. El comando imprime `duration_s` con la duración resultante, sin imponer un máximo de plataforma.
+
+La vista previa se genera en el equipo local y es el mismo MP4 que se entrega después de aprobar: 1080×1920, H.264 (`yuv420p`) y AAC si el original tiene audio. Los subtítulos se incrustan después del encuadre, con hasta dos líneas apartadas de los controles inferiores y derechos. El OTIO conserva el rango del original; no incluye el reencuadre ni los subtítulos incrustados. El SRT separado usa el mismo texto y el reloj del clip, que empieza en cero. Si el intervalo no contiene palabras alineadas, el SRT queda vacío. Un original sin pista de audio no necesita `transcribe` y se exporta sin audio ni subtítulos.
+
+La aprobación vincula el original, la revisión, la transcripción y los archivos de la vista previa. Para cambiar el intervalo o el encuadre, crea otra revisión con `clip`, muéstrala y pide aprobación de nuevo. No se sobrescribe una salida previa, ni se modifica `cuts.json` al crear un clip. `restore` sigue actuando sobre la última propuesta horizontal.
+
 ## Límites y pruebas
 
 Admite vídeo SDR de 8 bits con frecuencia de fotogramas constante (CFR), sin rotación, con una pista de vídeo y hasta una de audio. Se probó de principio a fin con voz sintética en español; aún no se ha probado con una grabación real. Se comprobó la lectura del OTIO con OpenTimelineIO, pero abrir y reproducir la línea de tiempo en Kdenlive sigue sin probarse. No se genera un archivo `.kdenlive`.

@@ -14,8 +14,8 @@ from tempfile import TemporaryDirectory
 import click
 
 from dell_worker import WORKER_IDENTITY_ERROR, checked_path, digest
-from media import (captions, checked, encode_args, export_timeline, probe_args, run, source_clock,
-                   timecode, transcript, validate, verify_export)
+from media import (captions, checked, clip_frames, encode_args, export_timeline, probe_args, run,
+                   source_clock, timecode, transcript, validate, verify_export)
 from proposals import REASONS, audio_silences, candidates
 
 
@@ -263,13 +263,24 @@ class Job:
             cuts = candidates(words, silences, duration, rate, self.config)
         return self.save_revision(meta, transcript_sha, cuts)
 
-    def save_revision(self, meta, transcript_sha, cuts):
-        keep = validate(cuts, meta)
+    def clip(self, meta, start, end, framing, position):
+        clip = {'start': start, 'end': end, 'framing': framing,
+                'position': 50 if framing == 'crop' and position is None else position}
+        return self.save_revision(meta, clip=clip)
+
+    def save_revision(self, meta, transcript_sha=None, cuts=None, *, clip=None):
+        keep = clip_frames(clip, meta) if clip else validate(cuts, meta)
+        if clip and meta['audio']:
+            _, transcript_sha = self.timed_words(meta)
         versions = self.revisions()
         version = 'v' + str(int(versions[-1][1:]) + 1 if versions else 1)
         self.work.mkdir(exist_ok=True)
         self.review.mkdir(exist_ok=True)
-        doc = {'version': version, 'source_sha256': meta['sha256'], 'transcript_sha256': transcript_sha, 'cuts': cuts}
+        doc = {'version': version, 'source_sha256': meta['sha256'], 'transcript_sha256': transcript_sha}
+        if clip:
+            doc['clip'] = clip
+        else:
+            doc['cuts'] = cuts
         target = inside(self.review, version)
         with TemporaryDirectory(prefix='.revision-', dir=self.path) as tmp:
             temp = Path(tmp)
@@ -277,22 +288,27 @@ class Job:
             bundle.mkdir()
             write_json(bundle / 'revision.json', doc)
             write_json(bundle / 'keep.json', {'source_sha256': meta['sha256'], 'rate': meta['rate'], 'keep_frames': keep})
-            lines = [f'{version}: cortes propuestos (revisa las pausas con imagen)']
-            for c in cuts:
-                reason = ' '.join(str(c.get('reason') or REASONS[c['kind']]).split())
-                words = ' '.join(str(c.get('words', '')).split())
-                detail = f' «{words}»' if words else ' (sin palabras)' if c.get('words') == '' else ''
-                lines.append(f'Corte {c["id"]}: {timecode(c["start"])} a {timecode(c["end"])}: {reason}{detail}.')
-            if not cuts:
-                lines.append('Sin cortes.')
-            lines.append(f'Responde «Approve {version}» o «Restore cut 3» (usa el número del corte).')
-            (bundle / 'cortes.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+            if not clip:
+                lines = [f'{version}: cortes propuestos (revisa las pausas con imagen)']
+                for c in cuts:
+                    reason = ' '.join(str(c.get('reason') or REASONS[c['kind']]).split())
+                    words = ' '.join(str(c.get('words', '')).split())
+                    detail = f' «{words}»' if words else ' (sin palabras)' if c.get('words') == '' else ''
+                    lines.append(f'Corte {c["id"]}: {timecode(c["start"])} a {timecode(c["end"])}: {reason}{detail}.')
+                if not cuts:
+                    lines.append('Sin cortes.')
+                lines.append(f'Responde «Approve {version}» o «Restore cut 3» (usa el número del corte).')
+                (bundle / 'cortes.txt').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+                draft = inside(self.work, 'cuts.json')
+                write_json(temp / 'cuts.json', doc)
             for file in bundle.iterdir():
                 file.chmod(0o400)
-            draft = inside(self.work, 'cuts.json')
-            write_json(temp / 'cuts.json', doc)
             bundle.rename(target)
-            (temp / 'cuts.json').replace(draft)
+            if not clip:
+                (temp / 'cuts.json').replace(draft)
+        if clip:
+            return {'revision': version, 'keep': str(target / 'keep.json'),
+                    'duration_s': float((keep[0][1]-keep[0][0])/Fraction(meta['rate']))}
         return {'revision': version, 'cuts': str(draft), 'list': str(target / 'cortes.txt'), 'keep': str(target / 'keep.json')}
 
     def binding(self, meta, name, path):
@@ -302,32 +318,43 @@ class Job:
         doc = load(path)
         if (doc['version'], doc['source_sha256']) != (name, meta['sha256']):
             raise ValueError('La revisión no corresponde al original.')
-        words, transcript_sha = self.timed_words(meta)
+        clip = doc.get('clip')
+        words, transcript_sha = ([], None) if clip and not meta['audio'] else self.timed_words(meta)
         if doc['transcript_sha256'] != transcript_sha:
             raise ValueError('La transcripción no coincide con la revisión.')
-        return doc, words, validate(doc['cuts'], meta)
+        return doc, words, clip_frames(clip, meta) if clip else validate(doc['cuts'], meta)
 
     def restore(self, meta, number):
-        versions = self.revisions()
-        if not versions:
+        for name in reversed(self.revisions()):
+            _, path = self.revision(name)
+            if 'clip' not in load(path):
+                break
+        else:
             raise ValueError('Falta una propuesta. Ejecuta propose primero.')
-        name = versions[-1]
-        _, path = self.revision(name)
         doc, _, _ = self.applicable(path, meta, name)
         cuts = [c for c in doc['cuts'] if c['id'] != number]
         if len(cuts) == len(doc['cuts']):
             raise ValueError(f'No existe el corte {number} en {name}.')
         return self.save_revision(meta, doc['transcript_sha256'], cuts)
 
+    def preview_binding(self, binding, preview):
+        return {**binding, 'preview_sha256': {
+            name: digest(inside(preview, name)) for name in ('video.mp4', 'captions.srt')}}
+
     def approve(self, meta, name):
         folder, path = self.revision(name)
-        self.applicable(path, meta, name)
+        doc, _, _ = self.applicable(path, meta, name)
         binding = self.binding(meta, name, path)
         preview = inside(folder, 'preview')
         manifest = inside(preview, 'binding.json')
         if not manifest.is_file():
             raise ValueError(f'Primero genera la vista previa de {name}.')
-        if load(manifest) != binding or not inside(preview, 'video.mp4').is_file():
+        present = inside(preview, 'video.mp4').is_file()
+        if doc.get('clip'):
+            present = present and inside(preview, 'captions.srt').is_file()
+            if present:
+                binding = self.preview_binding(binding, preview)
+        if not present or load(manifest) != binding:
             raise ValueError(f'La vista previa de {name} no coincide con la revisión.')
         approval = inside(folder, 'approval.json')
         if approval.is_file():
@@ -343,12 +370,20 @@ class Job:
 
     def export(self, source, meta, name, preview):
         folder, path = self.revision(name)
-        binding = self.binding(meta, name, path)
+        revision_binding = self.binding(meta, name, path)
+        binding = revision_binding
+        reviewed = None
         if not preview:
             approval = inside(folder, 'approval.json')
-            if not approval.is_file() or load(approval) != binding:
+            approved = load(approval) if approval.is_file() else None
+            if approved and 'preview_sha256' in approved:
+                reviewed = inside(folder, 'preview')
+                if all(inside(reviewed, file).is_file() for file in ('video.mp4', 'captions.srt')):
+                    binding = self.preview_binding(binding, reviewed)
+            if approved != binding:
                 raise ValueError(f'{name} no tiene una aprobación válida.')
-        _, words, keep = self.applicable(path, meta, name)
+        doc, words, keep = self.applicable(path, meta, name)
+        clip = doc.get('clip')
         parent = folder if preview else self.deliverables
         target = inside(parent, 'preview' if preview else name)
         if target.exists():
@@ -356,43 +391,27 @@ class Job:
         memory()
         with locked(self.root / '.heavy.lock'), TemporaryDirectory(prefix='video-cut-', dir=os.environ.get('TMPDIR', '/var/tmp')) as scratch:
             temp = Path(scratch)
-            subs = captions(words, keep, Fraction(meta['rate']))
-            cap = temp / 'captions.srt'
+            subs = captions(words, keep, Fraction(meta['rate']), vertical=bool(clip))
+            cap, out = temp / 'captions.srt', temp / 'video.mp4'
             cap.write_text(subs, encoding='utf-8')
-            out = temp / 'video.mp4'
-            try:
-                self.worker.identify()
-            except WorkerOffline:
-                host = 'VM'
-                encoder = self.config['vm_encoder']
-                # Separate attempts so a failed NVENC file cannot be mistaken for an output.
-                with TemporaryDirectory(prefix='encode-', dir=temp) as attempt:
-                    intermediate = Path(attempt) / 'video.mp4'
-                    p = run(encode_args(self.config['vm_ffmpeg'], source, intermediate, keep, meta, encoder, preview, cap if subs else None),
-                            cwd=temp, timeout=1800, stdin=subprocess.DEVNULL)
-                    if p.returncode and encoder == 'h264_nvenc':
-                        encoder = 'libx264'
-                        checked(run(encode_args(self.config['vm_ffmpeg'], source, out, keep, meta, encoder, preview, cap if subs else None),
-                                    cwd=temp, timeout=1800, stdin=subprocess.DEVNULL))
-                    else:
-                        checked(p)
-                        intermediate.rename(out)
+            if clip and not preview:
+                if not reviewed:
+                    raise ValueError(f'{name} no tiene una aprobación válida.')
+                shutil.copyfile(inside(reviewed, out.name), out)
+                if self.preview_binding(revision_binding, temp) != binding:
+                    raise ValueError(f'{name} no tiene una aprobación válida.')
+                host, encoder = 'VM', 'libx264'
             else:
-                host, encoder = 'worker', self.config['worker_encoder']
-                with self.worker.staging(source, meta) as (remote, work):
-                    if preview and subs:
-                        self.worker.transfer(cap, work / 'captions.srt', upload=True)
-                    args = encode_args(self.config['worker_ffmpeg'], remote, work / 'video.mp4', keep, meta,
-                                       encoder, preview, work / 'captions.srt' if subs else None)
-                    probe = probe_args(self.config['worker_ffprobe'], work / 'video.mp4')
-                    doc = self.worker.call('encode', timeout=1900, work=str(work), file=source.name, sha256=meta['sha256'],
-                                         args=args, probe=probe, remote_timeout=1800)
-                    verify_export(doc, meta, keep, preview)
-                    self.worker.transfer(out, work / 'video.mp4')
-            verify_export(json.loads(checked(run(probe_args(self.config['vm_ffprobe'], out)))), meta, keep, preview)
+                host, encoder = self.encode(source, meta, keep, preview, temp, cap if subs else None, out, clip=clip)
+                if clip:
+                    binding = self.preview_binding(revision_binding, temp)
+            verify_export(json.loads(checked(run(probe_args(self.config['vm_ffprobe'], out)))), meta, keep, preview,
+                          clip=clip)
             self.original()
-            if self.binding(meta, name, path) != binding:
+            if self.binding(meta, name, path) != revision_binding:
                 raise ValueError('La revisión cambió durante el proceso.')
+            if clip:
+                self.applicable(path, meta, name)
             if not preview:
                 export_timeline(temp / 'timeline.otio', source, keep, meta)
                 write_json(temp / 'keep.json', {'source_sha256': meta['sha256'], 'rate': meta['rate'], 'keep_frames': keep})
@@ -407,9 +426,48 @@ class Job:
                 bundle.rename(target)
         result = {'revision': name, 'host': host, 'encoder': encoder, 'video': str(target / out.name),
                   'captions': str(target / cap.name)}
+        if clip:
+            result['duration_s'] = float((keep[0][1]-keep[0][0])/Fraction(meta['rate']))
         if not preview:
             result.update(timeline=str(target / 'timeline.otio'), keep=str(target / 'keep.json'))
         return result
+
+    def encode(self, source, meta, keep, preview, temp, cap, out, *, clip):
+        on_worker = not clip
+        if on_worker:
+            try:
+                self.worker.identify()
+            except WorkerOffline:
+                on_worker = False
+        if on_worker:
+            encoder = self.config['worker_encoder']
+            with self.worker.staging(source, meta) as (remote, work):
+                if preview and cap:
+                    self.worker.transfer(cap, work / 'captions.srt', upload=True)
+                args = encode_args(self.config['worker_ffmpeg'], remote, work / 'video.mp4', keep, meta,
+                                   encoder, preview, work / 'captions.srt' if cap else None)
+                probe = probe_args(self.config['worker_ffprobe'], work / 'video.mp4')
+                doc = self.worker.call('encode', timeout=1900, work=str(work), file=source.name, sha256=meta['sha256'],
+                                       args=args, probe=probe, remote_timeout=1800)
+                verify_export(doc, meta, keep, preview)
+                self.worker.transfer(out, work / 'video.mp4')
+            return 'worker', encoder
+
+        encoder = 'libx264' if clip else self.config['vm_encoder']
+        # Separate attempts so a failed NVENC file cannot be mistaken for an output.
+        with TemporaryDirectory(prefix='encode-', dir=temp) as attempt:
+            intermediate = Path(attempt) / 'video.mp4'
+            subs = cap.name if clip and cap else cap
+            p = run(encode_args(self.config['vm_ffmpeg'], source, intermediate, keep, meta, encoder, preview,
+                                subs, clip=clip), cwd=temp, timeout=1800, stdin=subprocess.DEVNULL)
+            if p.returncode and encoder == 'h264_nvenc':
+                encoder = 'libx264'
+                checked(run(encode_args(self.config['vm_ffmpeg'], source, out, keep, meta, encoder, preview, cap),
+                            cwd=temp, timeout=1800, stdin=subprocess.DEVNULL))
+            else:
+                checked(p)
+                intermediate.rename(out)
+        return 'VM', encoder
 
 
 def execute(ctx, slug, action, **kwargs):
@@ -540,10 +598,27 @@ def propose(ctx, trabajo, apply, refresh):
 
 @cli.command()
 @click.argument('trabajo')
+@click.argument('inicio', type=float)
+@click.argument('fin', type=float)
+@click.option('--framing', type=click.Choice(['crop', 'fit']), default='fit', show_default=True,
+              help='crop llena el cuadro; fit conserva la imagen completa con fondo negro.')
+@click.option('--position', type=click.IntRange(0, 100),
+              help='Solo crop: 0 izquierda, 50 centro (por defecto), 100 derecha.')
+@click.pass_context
+def clip(ctx, trabajo, inicio, fin, framing, position):
+    """Crea una revisión vertical 1080x1920. INICIO y FIN son segundos del original.
+
+    Usa preview, approve y render con la revisión devuelta.
+    """
+    execute(ctx, trabajo, 'clip', start=inicio, end=fin, framing=framing, position=position)
+
+
+@cli.command()
+@click.argument('trabajo')
 @click.argument('revision')
 @click.pass_context
 def preview(ctx, trabajo, revision):
-    """Crea una vista previa 720p con subtítulos para la REVISIÓN (por ejemplo v1)."""
+    """Crea la vista previa con subtítulos: 720p para propose, 1080x1920 para clip."""
     execute(ctx, trabajo, 'export', name=revision, preview=True)
 
 
@@ -552,7 +627,7 @@ def preview(ctx, trabajo, revision):
 @click.argument('corte', type=click.IntRange(min=1))
 @click.pass_context
 def restore(ctx, trabajo, corte):
-    """Recupera el metraje del CORTE en una nueva versión, sin aprobarla."""
+    """Recupera el CORTE de la última propuesta horizontal en una nueva versión sin aprobar."""
     execute(ctx, trabajo, 'restore', number=corte)
 
 
@@ -570,5 +645,5 @@ def approve(ctx, trabajo, revision):
 @click.argument('revision')
 @click.pass_context
 def render(ctx, trabajo, revision):
-    """Exporta una revisión aprobada: MP4, SRT, rangos y línea de tiempo OTIO."""
+    """Exporta MP4, SRT, rangos y OTIO. Para clip, entrega el MP4 vertical aprobado."""
     execute(ctx, trabajo, 'export', name=revision, preview=False)

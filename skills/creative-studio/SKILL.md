@@ -28,6 +28,7 @@ Use for media production, redesign verification, public-page SEO, or authorized 
 | 3D camera blocking | Project-local Three.js. See [animated video](references/animated-video.md). |
 | Edit recorded footage | `video-cut` (FFmpeg; Kdenlive for manual editing). Default: trim long pauses, repeated sentences and fillers, keep natural breathing room, add Spanish captions. See [recorded footage](references/recorded-footage.md). |
 | Finished 3D asset or quick solid prop | Blender for finals; Bob CPU CLI for simple props and previews. See [3D assets](references/3d-assets.md). |
+| Audit the UI, UX or accessibility of one authorized URL | [UI Unslopper](../ui-unslopper/SKILL.md) for a report, without editing the site. |
 | Check a redesign or polish an existing app | [Functional check](references/functional-check-after-redesign.md) under the existing design route. |
 | Check SEO for a public web page | [Public-page SEO](references/public-page-seo.md); keep YouTube SEO separate. |
 | Check an authorized diff for security | [Defensive security review](references/defensive-security-review.md), source only. |

@@ -1,0 +1,8 @@
+{
+  "name": "ui-unslopper",
+  "version": "1.0.0",
+  "private": true,
+  "engines": { "node": ">=22" },
+  "scripts": { "test": "node --test" },
+  "dependencies": { "axe-core": "4.11.1" }
+}

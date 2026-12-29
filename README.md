@@ -116,6 +116,10 @@ puede tener algo que quieras mostrar: recuperá ese tramo y mirá la nueva
 versión antes de aprobarla. La entrega de una revisión aprobada contiene un
 MP4, subtítulos SRT y una línea de tiempo OTIO. Si solo querés ubicar un
 pasaje o resumir lo que se ve, usá [video-watcher](skills/video-watcher/SKILL.md).
+Para sacar un fragmento vertical con los subtítulos incrustados, [creá una
+revisión con `clip`](tools/video-cut/README.md#shorts-reels-y-tiktok) y aprobá
+la vista previa antes de exportar. [yt-mejoras](skills/yt-mejoras/SKILL.md)
+ayuda a elegir el tramo y revisar la entrega para YouTube.
 
 ### Modelar y revisar un objeto 3D
 
@@ -128,8 +132,9 @@ La [receta 3D](recipes/3d/README.md) usa Blender para terminar modelos y Bob
 en CPU para probar objetos simples. Si el objeto tiene que encajar, indicá
 la medida que manda y en qué visor lo vas a abrir. Un PNG te deja mirar la
 forma; para comprobar la escala o girar el objeto necesitás abrir el GLB.
-Las pruebas documentadas son con geometría sencilla, no con piezas de
-fabricación.
+Para preparar un modelo CC0 para un sitio, seguí [web-asset](tools/web-asset/README.md):
+conservá la escena de Blender y validá una copia del GLB antes de abrirla en
+tu visor. Las pruebas no cubren piezas de fabricación.
 
 ### Diseñar un sitio o comprobarlo después de un cambio
 
@@ -140,11 +145,13 @@ fabricación.
 
 [Taste](https://github.com/Leonxlnx/taste-skill) guía el diseño de sitios de
 empresa. Para una página cuyo recorrido dependa del movimiento al bajar,
-seguí [cinematic-landing](skills/cinematic-landing/SKILL.md). Si la página ya
-existe, podés pedir una revisión de una tarea concreta, como operar el
-formulario con teclado. La [guía de pedidos](docs/guia.md#web-diseño-y-revisión)
-separa esa revisión del SEO de una URL pública: una comprueba el uso y la otra
-las señales que puede leer un buscador sin entrar en tu cuenta.
+seguí [cinematic-landing](skills/cinematic-landing/SKILL.md). En
+[Kinfield](demos/kinfield/README.md), el scroll separa y vuelve a armar una
+lámpara; el texto y el póster siguen disponibles si la animación no carga.
+Para auditar una URL sin editarla, usá [UI Unslopper](skills/ui-unslopper/README.md):
+compara escritorio y móvil con capturas, datos del DOM y axe-core. La
+[guía de pedidos](docs/guia.md#web-diseño-y-revisión) separa esa auditoría de
+la comprobación de un rediseño y del SEO.
 
 <a name="cómo-funciona"></a>
 <h2 align="center">Cómo funciona</h2>
@@ -405,16 +412,15 @@ manuales; las demos con exportaciones incluidas se pueden consultar primero.
   <br><sub>Ilustración generada con IA en Google Flow para el inventario del taller.</sub>
 </p>
 
-- [`skills/`](skills/): las instrucciones de creative-studio y cinematic-landing
-  y el enlace de trabajo a Watch en video-watcher. Taste, Impeccable y Watch
-  siguen siendo proyectos separados.
-- [`tools/`](tools/): el conector MCP `flow-images` para una imagen en Flow y
-  `video-cut` para preparar y exportar revisiones de grabaciones. El worker y
-  los modelos de WhisperX se configuran afuera del repositorio.
+- [`skills/`](skills/): creative-studio, cinematic-landing, video-watcher,
+  [UI Unslopper](skills/ui-unslopper/SKILL.md) y [yt-mejoras](skills/yt-mejoras/SKILL.md).
+  Taste, Impeccable y Watch siguen siendo proyectos separados.
+- [`tools/`](tools/): `flow-images` para imágenes, `video-cut` para revisar y
+  exportar tomas y [web-asset](tools/web-asset/README.md) para preparar un GLB
+  web. El worker y los modelos de WhisperX se configuran afuera del repositorio.
 - [`demos/`](demos/): los proyectos editables de la portada y del explicador,
-  sus exportaciones, y la página Pulso Barbería con el código del calendario
-  y su modelo web. [`recipes/3d/`](recipes/3d/) trae la receta de prueba para
-  Blender y Bob, sin sus binarios.
+  Pulso Barbería y [Kinfield](demos/kinfield/README.md).
+  [`recipes/3d/`](recipes/3d/) trae la prueba para Blender y Bob, sin sus binarios.
 - [`assets/`](assets/README.md), [`docs/`](docs/) y [`scripts/`](scripts/): arte
   y diagramas con su procedencia, las guías y el verificador del árbol. El
   [catálogo](docs/catalogo.md) distingue código incluido de referencias externas.
@@ -444,8 +450,17 @@ pruebas de configuración de `video-cut`, sin cuenta de Flow ni worker real.
 - [Three.js](https://threejs.org/), de Ricardo Cabello y colaboradores ([MIT](demos/pulso-barberia/THREE-LICENSE.txt)): vista 3D de Pulso Barbería.
 - [Mario Ortiz Valenzuela](https://www.youtube.com/watch?v=TAOh0HiG_1s) ([términos de YouTube](https://www.youtube.com/t/terms)): referencia para la guía cinematográfica; Pulso usa un diseño y contenido propios.
 - [Archify](https://github.com/tt-a1i/archify), de tt-a1i (Apache-2.0, [revisión fijada](https://github.com/tt-a1i/archify/tree/d6b0f71f25a3337ed2fcd09c973cacf67be7baba)): exportó el diagrama a partir del flujo descrito en la skill.
+- [MotionSites](https://github.com/Motionsites-AI/cinematic-scroll) ([MIT](skills/cinematic-landing/references/motionsites/LICENSE)): patrones de películas con scroll y base del reproductor de Kinfield.
+- [mp4box](https://github.com/gpac/mp4box.js), de GPAC ([BSD-3-Clause](skills/cinematic-landing/references/motionsites/vendor/LICENSE)): lee los MP4 locales de Kinfield.
+- [axe-core](https://github.com/dequelabs/axe-core), de Deque Systems ([MPL-2.0](https://www.mozilla.org/MPL/2.0/)): comprobaciones de accesibilidad para UI Unslopper.
+- [claude-youtube](https://github.com/agricidaniel/claude-youtube), de Daniel Agrici ([MIT](skills/yt-mejoras/notices/claude-youtube.txt)): guías de analítica, retención, miniaturas y preparación editorial.
+- [AI-Youtube-Shorts-Generator](https://github.com/Anil-matcha/AI-Youtube-Shorts-Generator), de Anil Chandra Naidu Matcha ([MIT](skills/yt-mejoras/notices/AI-Youtube-Shorts-Generator.txt)): selección de pasajes sin solapamientos y referencia de exportación vertical.
+- [MoneyPrinterTurbo](https://github.com/harry0703/MoneyPrinterTurbo), de Harry ([MIT](skills/yt-mejoras/notices/MoneyPrinterTurbo.txt)): registro de procedencia de planos de apoyo.
+- [glTF Transform](https://github.com/donmccurdy/glTF-Transform), de Don McCurdy y colaboradores ([MIT](https://github.com/donmccurdy/glTF-Transform/blob/v4.5.1/LICENSE.md)): optimización y validación de la copia web del GLB.
 
 ### Arte y tipografía
+
+- [Poly Haven](https://polyhaven.com/license) y [ambientCG](https://docs.ambientcg.com/license/) (CC0): modelo y texturas que se descargan para la receta 3D, no incluidos en el repo.
 
 - [Google Flow](https://flow.google.com/), de Google ([términos del servicio](https://policies.google.com/terms?hl=es)): herramienta con la que se generaron las ilustraciones de IA, incluido el collage de portada.
 - [Noto Sans](https://github.com/notofonts/latin-greek-cyrillic), de Google ([SIL OFL 1.1](demos/portada/OFL-Noto.txt)): trazados del subtítulo de portada.
@@ -464,9 +479,9 @@ exportaciones.
 <h2 align="center">Licencia</h2>
 
 El trabajo original de Creative-stack se distribuye bajo [MIT](LICENSE),
-© 2026 CalvoDev, salvo donde figure otra licencia. Las skills creative-studio y
-cinematic-landing conservan Apache-2.0; `flow-images` conserva ISC. Consultá
-[THIRD-PARTY.md](THIRD-PARTY.md) para los avisos, las fuentes tipográficas y el
+© 2026 CalvoDev, salvo donde figure otra licencia. creative-studio,
+cinematic-landing, ui-unslopper y yt-mejoras conservan Apache-2.0; `flow-images`
+conserva ISC. Consultá [THIRD-PARTY.md](THIRD-PARTY.md) para los avisos, las fuentes tipográficas y el
 material con atribución propia, y [el inventario de imágenes](assets/README.md)
 para distinguir ilustraciones de IA, exportaciones y capturas.
 

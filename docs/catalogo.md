@@ -72,9 +72,10 @@ venga instalada ni que se haya probado de punta a punta.
 
 | Herramienta | Veredicto | Motivo y alcance |
 | --- | --- | --- |
-| [video-cut](../tools/video-cut/README.md) con [FFmpeg](https://ffmpeg.org/) | Integrar | Conserva el original, propone cortes y genera MP4, SRT y OTIO de la revisión aprobada. Prueba de principio a fin con una muestra sintética en español. |
+| [video-cut](../tools/video-cut/README.md) con [FFmpeg](https://ffmpeg.org/) | Integrar | Conserva el original y genera MP4, SRT y OTIO de la revisión aprobada. `clip` agrega una salida vertical subtitulada. Pruebas con video y voz sintéticos. |
 | [Kdenlive](https://kdenlive.org/) | Integrar como editor manual | Permite editar localmente. Se verificó el archivo con OpenTimelineIO, pero falta importar, relocalizar y reproducir el OTIO en Kdenlive. |
 | [Watch](https://github.com/bradautomates/claude-video), [WhisperX](https://github.com/m-bain/whisperX) y [agent-youtube](https://github.com/CalvoDevs/agent-youtube) | Integrar por separado | Watch ayuda a ver el material; WhisperX transcribe y alinea el audio; agent-youtube cubre tareas propias de YouTube. Ninguno se incluye como binario. |
+| [yt-mejoras](../skills/yt-mejoras/SKILL.md) | Adaptar | Fichas para analítica, miniaturas, Shorts y B-roll sobre la ruta de agent-youtube; no cambia su acceso a la cuenta. |
 | [Rough Cut][rough], [Free B-roll][broll], [Motion Graphics][graphics] y [Storyboard][storyboard] | Adaptar | Proponer cortes con tiempos, mantener pausas útiles y revisar los permisos del material de apoyo antes de usarlo. |
 | [OpenScreen][openscreen], [OpenFilm][openfilm], [Robust Video Matting][rvm], [MMAudio][mmaudio], [Lemo-Opuscar][lemo], Videro y avatares | Aplazar | Grabar pantalla, separar fondos, generar efectos y usar servicios de avatares exceden el primer borrador de cortes. Sin fuente pública verificada para Videro. |
 | [Gaze Correction Camera][gaze], [ACE-Step][ace] y flujos de reconstrucción de video | Descartar en esta ruta | Cortar una grabación propia no requiere una cámara para macOS, música generada ni reconstrucción desde otra obra. |
@@ -97,13 +98,15 @@ venga instalada ni que se haya probado de punta a punta.
 | --- | --- | --- |
 | [Documentación de Blender](https://docs.blender.org/) | Integrar | Para modelos terminados, materiales y cámaras. La [receta](../recipes/3d/README.md) incluye una comprobación con imágenes y un GLB sencillo; no incluye los binarios. |
 | [Bob](https://github.com/bndrwe/bob/releases/tag/v1.2.1) en CPU | Integrar para piezas simples | En pruebas con geometría sencilla produjo una imagen y un GLB. Guardá escenas y archivos de trabajo fuera del repo. |
+| [web-asset](../tools/web-asset/README.md) | Integrar | Descarga un 1K glTF de Poly Haven con verificación del manifiesto. Guía para aplicar un material de ambientCG y validar una copia GLB con glTF Transform. |
 | [Sculta](https://github.com/wrong-nebula/sculta) | Aplazar | Reevaluar si necesitás un STEP o documentación con medidas para fabricación. |
 
 ## Web y diseño
 
 | Herramienta | Veredicto | Motivo y alcance |
 | --- | --- | --- |
-| [Taste](https://github.com/Leonxlnx/taste-skill) y [cinematic-landing](../skills/cinematic-landing/SKILL.md) | Integrar según el pedido | Taste para sitios de empresa; la guía cinematográfica solo si se pide una experiencia inmersiva. Pulso Barbería es la demo local de esa segunda ruta. |
+| [Taste](https://github.com/Leonxlnx/taste-skill) y [cinematic-landing](../skills/cinematic-landing/SKILL.md) | Integrar según el pedido | Taste para sitios de empresa; la guía cinematográfica solo si se pide una experiencia inmersiva. Pulso Barbería muestra 3D interactivo; [Kinfield](../demos/kinfield/README.md) muestra video local controlado por scroll. |
+| [UI Unslopper](../skills/ui-unslopper/README.md) | Integrar | Informe de una URL con capturas en dos tamaños, evidencia del DOM y axe-core. No edita el sitio ni certifica WCAG. |
 | [Impeccable](https://github.com/pbakaus/impeccable) | Integrar por separado | Sirve para revisar y pulir una interfaz existente. No se copia su paquete ni se agrega otra lista de comprobaciones a la ruta. |
 | [Unslop](https://github.com/heydamir/unslop) y [Learn Taste](https://aiforui.dev/skills/learn-taste) | Adaptar | Dar lugar a un detalle real del producto y pedir aprobación antes de fijar una preferencia permanente en un proyecto. |
 | [Motion][motion], [Anime.js][anime], [Ola][ola], [Shifty][shifty], [Two.js][two], [Sonner][sonner] | Aplazar como dependencias | Agregar una biblioteca a una interfaz solo si no alcanza lo que ya usa ese proyecto. |

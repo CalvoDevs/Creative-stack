@@ -1,5 +1,14 @@
 # Cambios
 
+## 2026-12-29 · Auditoría UI, clips y modelos web
+
+- Agrega `ui-unslopper` para auditar una URL con Chrome y axe-core, y
+  `yt-mejoras` para complementar el trabajo editorial de YouTube.
+- `video-cut clip` prepara un fragmento vertical subtitulado y conserva el
+  paso de vista previa y aprobación.
+- Incorpora la ruta de modelos CC0 a GLB y la demo Kinfield, con una escena
+  original y el reproductor local adaptado de MotionSites.
+
 ## 2026-12-26 · Ilustraciones y comunidad
 
 - Centra los títulos del README, completa el índice y separa los

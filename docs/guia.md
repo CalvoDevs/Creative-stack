@@ -67,6 +67,12 @@ el permiso para ese uso antes de incluirlos. La prueba registrada usó voz
 sintética; el estado del OTIO en Kdenlive figura en los
 [límites del README](../README.md#límites-y-riesgos).
 
+Para un short, pedí una [revisión vertical](../tools/video-cut/README.md#shorts-reels-y-tiktok)
+con los segundos de inicio y fin del original. Especificá si querés encajar
+la imagen completa o recortarla alrededor de una persona. Si todavía no
+elegiste el pasaje, [yt-mejoras](../skills/yt-mejoras/SKILL.md) tiene una ficha
+para separar candidatos que se solapan y registrar su procedencia.
+
 Si solo querés saber en qué minuto aparece algo, pedí análisis a
 [video-watcher](../skills/video-watcher/SKILL.md) en vez de edición. Pasale
 material que puedas compartir. El informe debe separar lo que se vio en los
@@ -82,6 +88,8 @@ La [receta de Blender y Bob](../recipes/3d/README.md) permite probar el flujo
 con geometría sencilla. Abrí el GLB en tu visor de destino, giralo y comprobá
 materiales, texturas y escala junto a un objeto de referencia. Si lo vas a
 fabricar, definí aparte el formato y la revisión dimensional que necesitás.
+Si es para web y no hace falta modelar de cero, probá la
+[ruta CC0](../tools/web-asset/README.md) antes de exportar el GLB.
 
 ## Web: diseño y revisión
 
@@ -91,6 +99,10 @@ fabricar, definí aparte el formato y la revisión dimensional que necesitás.
   Si querés que el desplazamiento explique cómo se arma un objeto, mirá
   [cinematic-landing](../skills/cinematic-landing/SKILL.md) y probá el contraste
   entre la animación y la tarea concreta de [Pulso Barbería][pulso].
+- **Auditoría de una URL.** «Auditá la interfaz de esta página en escritorio
+  y móvil. Citá qué falla y qué cambiarías, sin editarla».
+  [UI Unslopper](../skills/ui-unslopper/README.md) junta capturas y medidas;
+  el informe distingue los fallos comprobados de los que falta revisar.
 - **Rediseño.** «En las dos versiones, comprobá si se puede completar el
   formulario en pantalla angosta y con teclado». Indicá las versiones, el
   recorrido y el resultado esperado. En la

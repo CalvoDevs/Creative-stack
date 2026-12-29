@@ -17,6 +17,8 @@ Use this workflow for an explicit cinematic, immersive, 3D or scroll-led page. L
 2. Write a short brief with the offer, audience, main action and the idea that warrants motion. Give each section a distinct job. Include a tool only if it helps the visitor and its inputs are real. See the [original examples](references/example-briefs.md).
 3. Get an end-to-end page working. Check changed and related controls, then run the [cinematic browser gate](references/implementation.md#browser-review-and-finish). Fix the most serious issues and open the new captures.
 
+For a scroll-driven film, start with the optional [MotionSites patterns](references/motionsites/index.md) and [film timing guide](references/motionsites/craft.md). [Kinfield](../../demos/kinfield/README.md) shows the local scrubber with an original Blender scene. It uses the same browser gate, not a separate workflow.
+
 ## Delivery
 
 Return the page or patch and report what you observed, which fallback states worked and which devices or behaviors you did not test. On a plain company page, offer the cinematic treatment at delivery rather than asking up front.

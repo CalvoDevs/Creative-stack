@@ -465,16 +465,171 @@ def test_launcher_uses_its_venv_through_symlink(lab):
     _, job, _ = lab
     symlink = job.parents[1] / 'video-cut'
     symlink.symlink_to(TOOL)
-    p = subprocess.run([str(symlink), '--help'], env={'PATH': f'{Path(sys.executable).parent}:/usr/bin:/bin', 'LANG': 'C.UTF-8'},
-                       text=True, capture_output=True)
+    env = {'PATH': f'{Path(sys.executable).parent}:/usr/bin:/bin', 'LANG': 'C.UTF-8', 'TMPDIR': SCRATCH}
+    p = subprocess.run([str(symlink), '--help'], env=env, text=True, capture_output=True)
     assert (p.returncode, p.stderr) == (0, '')
     assert 'ingest' in p.stdout
+    missing = subprocess.run([str(symlink), '--json', 'clip', 'demo', '0', '1'], env=env, text=True,
+                             capture_output=True, timeout=60)
+    failure(missing, 'Indica --config ARCHIVO; usa config.example.json como plantilla.')
+    assert not job.exists()
 
 
 def media(path):
     p = subprocess.run(['ffprobe', '-v', 'error', '-show_streams', '-of', 'json', str(path)],
                        check=True, text=True, capture_output=True)
     return {x['codec_type']: x for x in json.loads(p.stdout)['streams']}
+
+
+@pytest.mark.parametrize(('framing', 'options'), [('crop', ['--position', '100']), ('fit', [])])
+def test_vertical_clip(lab, framing, options):
+    run, job, source = lab
+    root = job.parents[1]
+    literal = root / "toma: [1], ñ's; \\demo.mp4"
+    literal.write_bytes(source.read_bytes())
+    scratch = root / "temporal: [1], ñ's; \\demo"
+    scratch.mkdir()
+    env = {'TMPDIR': str(scratch), 'SSH_HOSTNAME': 'wrong'}  # Vertical work is local even if SSH would fail.
+    segment = timed_segment(0.9, 2.7,
+                            '¿Aquí está el código? Sí: «España»; [línea], {llave} y <tag> \\ ruta.')
+    before = digest(literal)
+    ingested = success(run('ingest', 'demo', literal))
+    success(run('transcribe', 'demo', env={'TRANSCRIPT_JSON': json.dumps([segment])}))
+    ssh_log = root / 'ssh-hosts'
+    ssh_before = ssh_log.read_bytes()
+
+    clip = success(run('clip', 'demo', 1, 2.7, '--framing', framing, *options, env=env))
+    assert (clip['revision'], clip['duration_s']) == ('v1', 1.7)
+    assert json.loads(Path(clip['keep']).read_text())['keep_frames'] == [[30, 81]]
+    assert not (job / 'work/cuts.json').exists()
+    failure(run('approve', 'demo', 'v1', env=env), 'Primero genera la vista previa de v1.')
+    failure(run('render', 'demo', 'v1', env=env), 'v1 no tiene una aprobación válida.')
+    assert not (job / 'deliverables').exists()
+
+    preview = success(run('preview', 'demo', 'v1', env=env))
+    approval = success(run('approve', 'demo', 'v1', env=env))
+    final = success(run('render', 'demo', 'v1', env=env))
+    assert preview['host'] == final['host'] == 'VM'
+    assert preview['duration_s'] == final['duration_s'] == 1.7
+    assert approval['revision'] == 'v1'
+    check_export(final, 1.7, [30], literal)
+    streams = media(final['video'])
+    video, audio = streams['video'], streams['audio']
+    assert (video['width'], video['height'], video['pix_fmt'], video['nb_frames']) == (1080, 1920, 'yuv420p', '51')
+    assert video['start_time'] == audio['start_time'] == '0.000000'
+    assert digest(Path(preview['video'])) == digest(Path(final['video']))
+    srt = Path(final['captions']).read_text(encoding='utf-8')
+    assert srt == Path(preview['captions']).read_text(encoding='utf-8')
+    cues = srt.strip().split('\n\n')
+    assert len(cues) >= 2 and any(len(cue.splitlines()[2:]) == 2 for cue in cues)
+    assert all(1 <= len(cue.splitlines()[2:]) <= 2 for cue in cues)
+    assert cues[0].splitlines()[1].startswith('00:00:00,000 --> ')
+    assert cues[-1].splitlines()[1].endswith('00:00:01,700')
+    text = ' '.join(line for cue in cues for line in cue.splitlines()[2:])
+    assert text == '¿Aquí está el código? Sí: «España»; [línea], ｛llave｝ y ‹tag› ＼ ruta.'
+    target = Path(final['video']).parent
+    output_before = {p.name: digest(p) for p in target.iterdir()}
+    failure(run('render', 'demo', 'v1', env=env), f'Ya existe una salida para v1: {target}')
+    assert {p.name: digest(p) for p in target.iterdir()} == output_before
+    assert digest(Path(ingested['original'])) == digest(literal) == before
+    assert ssh_log.read_bytes() == ssh_before
+
+
+def test_invalid_clip_does_not_consume_revision(lab):
+    run, job, source = lab
+    success(run('ingest', 'demo', source))
+    for a, b in [(-1, 1), (2, 1), (1, 1), (1, 6.1), (5.99, 6), ('nan', 1)]:
+        failure(run('clip', '--', 'demo', a, b), 'Intervalo fuera del vídeo o vacío.' if a != 'nan'
+                else 'Se requieren tiempos numéricos finitos.')
+    failure(run('clip', 'demo', 0, 1, '--position', 100), 'Usa --position solo con --framing crop.')
+    assert not (job / 'review').exists() and not (job / 'work').exists()
+    success(run('transcribe', 'demo'))
+    clip = success(run('clip', 'demo', 0, 6))
+    assert (clip['revision'], clip['duration_s']) == ('v1', 6.0)
+
+
+@pytest.mark.parametrize('changed', ['interval', 'framing', 'transcript', 'srt', 'video'])
+def test_vertical_approval_rejects_changes(lab, changed):
+    run, job, source = lab
+    success(run('ingest', 'demo', source))
+    success(run('transcribe', 'demo'))
+    success(run('clip', 'demo', 0, 0.4, '--framing', 'crop', '--position', 0))
+    preview = success(run('preview', 'demo', 'v1'))
+    success(run('approve', 'demo', 'v1'))
+    revision = job / 'review/v1/revision.json'
+    approval = job / 'review/v1/approval.json'
+    approved = approval.read_bytes()
+    error = 'v1 no tiene una aprobación válida.'
+    if changed in ('interval', 'framing'):
+        doc = json.loads(revision.read_text())
+        doc['clip']['end' if changed == 'interval' else 'position'] = 0.7 if changed == 'interval' else 50
+        revision.chmod(0o600)
+        put(revision, doc)
+    elif changed == 'transcript':
+        path = job / 'work/transcript/transcript.json'
+        path.chmod(0o600)
+        text = path.read_text()
+        path.write_text(text.replace('Inicio', 'Cambio'))
+        error = 'La transcripción no coincide con la revisión.'
+    else:
+        path = Path(preview['captions' if changed == 'srt' else 'video'])
+        with path.open('ab') as f:
+            f.write(b'changed')
+    failure(run('render', 'demo', 'v1'), error)
+    assert approval.read_bytes() == approved
+    assert not (job / 'deliverables').exists()
+
+
+@pytest.mark.parametrize(('size', 'framing'), [('321x181', 'fit'), ('180x320', 'crop')])
+def test_vertical_without_audio(lab, size, framing):
+    run, job, _ = lab
+    source = job.parents[1] / 'sin audio.mkv'
+    subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-n', '-f', 'lavfi', '-i',
+                    f'testsrc=size={size}:rate=25:duration=0.4', '-c:v', 'ffv1', '-threads', '2',
+                    '-pix_fmt', 'yuv444p', str(source)], check=True)
+    success(run('ingest', 'demo', source))
+    success(run('clip', 'demo', 0, 0.4, '--framing', framing))
+    success(run('preview', 'demo', 'v1'))
+    success(run('approve', 'demo', 'v1'))
+    final = success(run('render', 'demo', 'v1'))
+    streams = media(final['video'])
+    assert set(streams) == {'video'}
+    video = streams['video']
+    assert (video['width'], video['height'], video['pix_fmt'], video['nb_frames']) == (1080, 1920, 'yuv420p', '10')
+    assert Path(final['captions']).read_bytes() == b''
+    assert not (job.parents[1] / 'ssh-hosts').exists()
+
+
+def test_vertical_without_speech_preserves_horizontal_revision(lab):
+    run, job, source = lab
+    draft, _ = source_to_proposal(run, source)
+    unchanged = draft.read_bytes()
+    success(run('clip', 'demo', 3.4, 4.2))  # Inside the existing quiet gap.
+    assert draft.read_bytes() == unchanged
+    success(run('preview', 'demo', 'v2'))
+    success(run('approve', 'demo', 'v2'))
+    final = success(run('render', 'demo', 'v2'))
+    assert Path(final['captions']).read_bytes() == b''
+    check_export(final, 0.8, [102], source)
+    restored = success(run('restore', 'demo', 1))
+    assert restored['revision'] == 'v3'
+    assert 'Corte 1:' not in Path(restored['list']).read_text()
+    preview = success(run('preview', 'demo', 'v3'))
+    streams = media(preview['video'])
+    assert (streams['video']['width'], streams['video']['height']) == (1280, 720)
+    assert (job / 'review/v1/revision.json').is_file()
+
+
+def test_rotation_is_rejected_before_creating_original(lab):
+    run, job, source = lab
+    rotated = job.parents[1] / 'rotación.mp4'
+    subprocess.run(['ffmpeg', '-v', 'error', '-nostdin', '-n', '-display_rotation', '90', '-i', str(source), '-c', 'copy',
+                    str(rotated)], check=True)
+    assert any(s.get('rotation') == 90 for s in media(rotated)['video']['side_data_list'])
+    before = digest(rotated)
+    failure(run('ingest', 'demo', rotated), 'El piloto requiere vídeo SDR de 8 bits sin metadatos de rotación.')
+    assert not (job / 'originals').exists() and not (job / 'review').exists()
+    assert digest(rotated) == before
 
 
 def check_export(result, duration, starts, source):

@@ -12,6 +12,8 @@ If you deliver the page as a file, make it open by double-click. Chrome blocks l
 
 Frame the object with room for readable copy and reachable controls. If movement follows scroll, put the visual in a normal-flow range and derive its state from clamped scroll progress, not elapsed time. This makes reverse scroll work. Schedule at most one update per frame, and recalculate range and label anchors when the viewport changes. Avoid intercepting wheel and touch events. Keep the chapters and controls in reading order so they remain reachable without animation.
 
+If stills or a coded scene do not show the motion you need, use the optional [local film scrubber](motionsites/craft.md). Serve it over same-origin HTTP(S) and keep the static poster for double-click delivery. [Kinfield](../../../demos/kinfield/README.md) shows both paths.
+
 ## Performance and fallbacks
 
 - Start with a still and load only the effect needed. Use one renderer where possible; share geometries/materials, instance repeated objects and avoid blocking first paint on 3D assets. Render only when visible and active, or on demand. Pause offscreen and in background tabs; release buffers and listeners on unmount.

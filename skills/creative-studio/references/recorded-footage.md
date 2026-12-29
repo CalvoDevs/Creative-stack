@@ -13,6 +13,15 @@ video-cut preview mi-toma v1
 
 Use the actual revision returned by `propose` instead of assuming `v1`. Use `--language en` for English where appropriate. Protect useful breaths, intentional silences and silent demonstrations. Inspect the cut reasons and words in `cortes.txt`. If a suggestion needs work, edit only `work/cuts.json` and run `video-cut propose mi-toma --apply` before previewing the new revision. Keep originals, frames and audio on authorized machines; do not send transcript text to a hosted model without separate permission. Do not add replacement speech or music.
 
+## Vertical excerpt
+
+Use [clip](../../../tools/video-cut/README.md#shorts-reels-y-tiktok) for a
+1080 × 1920 excerpt with burned captions. Give the start and end in seconds of
+the original. Use `fit` to keep slides or code in view; use `crop` and choose
+the horizontal position for a talking head. Open the preview and request
+approval for that exact revision. For an editorial shortlist, see
+[yt-mejoras](../../yt-mejoras/references/shorts.md).
+
 ## Review and render
 
 For each proposed supporting shot, list its timecode, source, rights for the intended use and the narration it supports. Get the user's approval before using it. From [Matt Penny’s editing references](https://www.youtube.com/watch?v=zFlbP6Joh2k), keep the transcript-first proposal and shot rights check; review the picture around each join, not just the gap in words.

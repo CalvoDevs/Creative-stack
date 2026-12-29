@@ -4,9 +4,15 @@ import math
 from fractions import Fraction
 import re
 import subprocess
+import textwrap
 
 
 LOCAL_MEDIA = ['-protocol_whitelist', 'file', '-format_whitelist', 'mov,matroska,webm']
+VERTICAL_SIZE = (1080, 1920)
+# FFmpeg's SRT-to-ASS styling uses a 288-unit vertical canvas.
+VERTICAL_STYLE = ('FontName=DejaVu Sans Mono,FontSize=10,Bold=1,Outline=0.6,Shadow=0.4,'
+                  'Alignment=2,MarginL=32,MarginR=64,MarginV=55,WrapStyle=2')
+VERTICAL_LINE = 20
 
 
 def run(args, timeout=60, **kwargs):
@@ -66,10 +72,33 @@ def timestamp(value):
     return Fraction(str(value))
 
 
+def frame_span(start, end, meta, error):
+    rate, total = Fraction(meta['rate']), meta['frames']
+    start, end = timestamp(start), timestamp(end)
+    a, b = round(start * rate), round(end * rate)
+    # Permit the shortest decimal representation of the exact final frame time.
+    limit = Fraction(str(float(Fraction(total, 1) / rate)))
+    if not (0 <= start < end <= limit and 0 <= a < b <= total):
+        raise ValueError(error)
+    return start, end, a, b
+
+
+def clip_frames(clip, meta):
+    framing, position = clip['framing'], clip['position']
+    if framing not in ('crop', 'fit'):
+        raise ValueError('El encuadre debe ser crop o fit.')
+    if framing == 'fit' and position is not None:
+        raise ValueError('Usa --position solo con --framing crop.')
+    if framing == 'crop' and (type(position) is not int or not 0 <= position <= 100):
+        raise ValueError('La posición debe estar entre 0 y 100.')
+    _, _, a, b = frame_span(clip['start'], clip['end'], meta, 'Intervalo fuera del vídeo o vacío.')
+    return [[a, b]]
+
+
 def validate(cuts, meta):
     if not isinstance(cuts, list):
         raise ValueError('Se esperaba una lista de cortes.')
-    rate, total = Fraction(meta['rate']), meta['frames']
+    total = meta['frames']
     prior_start, prior_end, cursor = -1, 0, 0
     seen, keep = set(), []
     for cut in cuts:
@@ -77,12 +106,7 @@ def validate(cuts, meta):
         if type(n) is not int or n < 1 or n in seen or cut['kind'] not in ('pausa', 'muletilla', 'retoma'):
             raise ValueError('Cada corte requiere un número positivo único y un tipo válido.')
         seen.add(n)
-        start, end = timestamp(cut['start']), timestamp(cut['end'])
-        a, b = round(start * rate), round(end * rate)
-        # Permit the shortest decimal representation of the exact final frame time.
-        limit = Fraction(str(float(Fraction(total, 1) / rate)))
-        if not (0 <= start < end <= limit and 0 <= a < b <= total):
-            raise ValueError(f'Corte {n} fuera del vídeo o vacío.')
+        start, end, a, b = frame_span(cut['start'], cut['end'], meta, f'Corte {n} fuera del vídeo o vacío.')
         if start < prior_start:
             raise ValueError('Los cortes deben estar ordenados.')
         if start < prior_end or a < cursor:
@@ -129,26 +153,66 @@ def transcript(path, meta):
     return segments
 
 
-def captions(segments, keep, rate):
-    cues, offset = [], 0
+def caption_text(words):
+    text = ' '.join(' '.join(w[2].split()) for w in words)
+    text = re.sub(r'\s+([.,;:!?])', r'\1', text)
+    # Captions are plain text, not HTML or ASS override tags.
+    return text.translate(str.maketrans('<>{}\\', '‹›｛｝＼'))
+
+
+def vertical_cues(words):
+    wrap = textwrap.TextWrapper(width=VERTICAL_LINE, break_on_hyphens=False)
+
+    def layout(group):
+        text = caption_text(group)
+        lines = wrap.wrap(text)
+        if len(lines) == 2:
+            breaks = [i for i, c in enumerate(text) if c == ' ' and max(i, len(text)-i-1) <= VERTICAL_LINE]
+            if breaks:
+                split = min(breaks, key=lambda i: abs(i-(len(text)-1)/2))
+                lines = [text[:split], text[split+1:]]
+        return group[0][0], max(w[1] for w in group), '\n'.join(lines)
+
+    group = []
+    for word in words:
+        start, end, _ = word
+        if group and len(wrap.wrap(caption_text([*group, word]))) > 2:
+            yield layout(group)
+            group = []
+        parts = wrap.wrap(caption_text([word]))
+        if len(parts) > 2:
+            # A long token (e.g. a URL) gets successive cues rather than a smaller font.
+            for i in range(0, len(parts), 2):
+                a, b = (start + (end-start)*j/len(parts) for j in (i, min(i+2, len(parts))))
+                yield a, b, '\n'.join(parts[i:i+2])
+        else:
+            group.append(word)
+    if group:
+        yield layout(group)
+
+
+def captions(segments, keep, rate, *, vertical=False):
+    spans, offset = [], 0
     for first, last in keep:
         a, b = first/rate, last/rate
         for words in segments:
-            retained = [(max(a, s), min(b, e), text) for s, e, text in words if a <= (s+e)/2 < b]
+            retained = [(max(a, s), min(b, e), text) for s, e, text in words
+                        if (s < b and e > a if vertical else a <= (s+e)/2 < b)]
             if retained:
-                start, end = retained[0][0] - a + offset, max(w[1] for w in retained) - a + offset
-                if round(end*1000) <= round(start*1000):
-                    continue
-                text = ' '.join(' '.join(w[2].split()) for w in retained)
-                text = re.sub(r'\s+([.,;:!?])', r'\1', text)
-                # Captions are plain text, not HTML or ASS override tags.
-                text = text.translate(str.maketrans('<>{}\\', '‹›｛｝＼'))
-                cues.append(f'{len(cues)+1}\n{timecode(start)} --> {timecode(end)}\n{text}\n')
+                groups = vertical_cues(retained) if vertical else [
+                    (retained[0][0], max(w[1] for w in retained), caption_text(retained))]
+                spans.extend((start-a+offset, end-a+offset, text) for start, end, text in groups)
         offset += b-a
+    cues = []
+    for i, (start, end, text) in enumerate(spans):
+        if vertical and i+1 < len(spans):
+            end = min(end, spans[i+1][0])  # Never stack two cues, even when word timings overlap.
+        if round(end*1000) > round(start*1000):
+            cues.append(f'{len(cues)+1}\n{timecode(start)} --> {timecode(end)}\n{text}\n')
     return '\n'.join(cues)
 
 
-def encode_args(command, src, out, keep, meta, encoder, preview, subs):
+def encode_args(command, src, out, keep, meta, encoder, preview, subs, *, clip=None):
     graph = []
     rate = Fraction(meta['rate'])
     for i, (a, b) in enumerate(keep):
@@ -164,35 +228,55 @@ def encode_args(command, src, out, keep, meta, encoder, preview, subs):
         graph.append('[joined_audio]asetpts=N/SR/TB[audio]')
     # Rebuild the common clocks after concat; small audio rounding must not move video joins.
     vf = f'setpts=N/({rate}*TB)'
-    if preview:
+    if clip:
+        width, height = VERTICAL_SIZE
+        if clip['framing'] == 'crop':
+            # Crop before upscaling, using display aspect ratio for non-square pixels.
+            vf += (f",crop=w='max(1,min(iw,iw*{width}/{height}/dar))':"
+                   f"h='max(1,min(ih,ih*dar*{height}/{width}))':"
+                   f"x=(iw-ow)*{clip['position']}/100:y=(ih-oh)/2:exact=1,scale={width}:{height}")
+        else:
+            vf += (f",scale=w='max(2,trunc(min({width},{height}*dar)/2)*2)':"
+                   f"h='max(2,trunc(min({height},{width}/dar)/2)*2)',"
+                   f'pad={width}:{height}:(ow-iw)/2:(oh-ih)/2:color=black')
+        vf += ',setsar=1'
+    elif preview:
         vf += (',scale=1280:720:force_original_aspect_ratio=decrease:force_divisible_by=2,'
-              'pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1')
-        if subs:
-            # The filter parser and its option parser each consume one escape layer.
-            value = str(subs).replace('\\', '\\\\').replace("'", "\\'").replace(':', '\\:')
-            value = ''.join('\\' + c if c in "\\'[],;" else c for c in value)
-            vf += ',subtitles=filename=' + value
+               'pad=1280:720:(ow-iw)/2:(oh-ih)/2,setsar=1')
+    if subs and (preview or clip):
+        # The filter parser and its option parser each consume one escape layer.
+        value = str(subs).replace('\\', '\\\\').replace("'", "\\'").replace(':', '\\:')
+        value = ''.join('\\' + c if c in "\\'[],;" else c for c in value)
+        vf += ',subtitles=filename=' + value
+        if clip:
+            vf += f":force_style='{VERTICAL_STYLE}'"
     graph.append(f'[joined]{vf}[video]')
     args = [*command, '-v', 'error', '-nostdin', '-n', '-threads', '2', *LOCAL_MEDIA,
             '-i', str(src), '-filter_complex_threads', '2', '-filter_complex', ';'.join(graph),
             '-map', '[video]', '-c:v', encoder, '-threads', '2', '-pix_fmt', 'yuv420p', '-r', str(rate)]
     if encoder == 'libx264':
-        args += ['-preset', 'ultrafast' if preview else 'fast', '-crf', '21' if preview else '18']
+        draft = preview and not clip
+        args += ['-preset', 'ultrafast' if draft else 'fast', '-crf', '21' if draft else '18']
     if meta['audio']:
         args += ['-map', '[audio]', '-c:a', 'aac', '-b:a', '192k']
     return [*args, '-movflags', '+faststart', str(out)]
 
 
-def verify_export(doc, meta, keep, preview):
+def verify_export(doc, meta, keep, preview, *, clip=None):
     v = next(s for s in doc['streams'] if s['codec_type'] == 'video')
     rate = Fraction(meta['rate'])
     count = sum(b-a for a, b in keep)
+    size = VERTICAL_SIZE if clip else (1280, 720) if preview else None
     if (v['codec_name'] != 'h264' or int(v['nb_frames']) != count or Fraction(v['r_frame_rate']) != rate
-            or (preview and (v['width'], v['height']) != (1280, 720))):
+            or (size and (v['width'], v['height']) != size)
+            or (clip and (v['pix_fmt'] != 'yuv420p' or v.get('sample_aspect_ratio') != '1:1'
+                          or Fraction(v['start_time']) != 0 or abs(Fraction(v['duration']) - count/rate) > 1/rate))):
         raise ValueError('FFprobe no confirmó el formato y los fotogramas esperados.')
     if meta['audio']:
         a = next(s for s in doc['streams'] if s['codec_type'] == 'audio')
-        if a['codec_name'] != 'aac' or abs(Fraction(a['duration']) - count/rate) > max(1/rate, Fraction(22, 1000)):
+        tolerance = 1/rate if clip else max(1/rate, Fraction(22, 1000))
+        if (a['codec_name'] != 'aac' or abs(Fraction(a['duration']) - count/rate) > tolerance
+                or (clip and abs(Fraction(a['start_time'])) > tolerance)):
             raise ValueError('FFprobe detectó una diferencia entre la duración de audio y vídeo.')
 
 

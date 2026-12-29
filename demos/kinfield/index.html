@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kinfield · Desk lamp study</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{color-scheme:light;background:#f4eee2;color:#182e27;font:100%/1.55 system-ui,sans-serif}
+  *{box-sizing:border-box}body{margin:0}a{color:inherit;text-underline-offset:.2em}button{font:inherit}
+  header,footer{padding:1.1rem clamp(1.25rem,6vw,6rem);display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid #d2c9b7}header strong{letter-spacing:.19em}
+  .story{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);max-width:94rem;margin:auto;align-items:start}
+  .visual{position:sticky;top:0;margin:0;aspect-ratio:16/10;max-height:100svh;background:#d2c9b7;overflow:hidden}
+  .visual img,.visual canvas{position:absolute;width:100%;height:100%;inset:0;object-fit:contain}
+  .chapter{min-height:78svh;display:grid;align-content:center;padding:clamp(1.25rem,6vw,6rem);gap:1rem}
+  .chapter p{max-width:34ch;margin:0}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:.75rem;font-weight:700}
+  h1,h2{font:normal clamp(2.6rem,6vw,6rem)/.99 Georgia,serif;letter-spacing:-.045em;margin:0;max-width:10ch}
+  .action{min-height:65svh;background:#153d33;color:#f7f3e9;padding:clamp(2rem,6vw,6rem)}.action h2{max-width:none;font-size:clamp(2.5rem,6vw,5rem)}
+  summary{cursor:pointer;min-height:44px;display:list-item;width:fit-content;padding:.6rem 0;font-weight:700}
+  @media(max-width:700px){.story{display:block}.visual{width:100%;aspect-ratio:16/9}.chapter{min-height:56svh;padding:2.25rem 1.3rem}h1,h2{font-size:3rem}}
+  @media(prefers-reduced-motion:reduce){.visual{position:relative}.chapter{min-height:auto}}
+  .static .visual{position:relative}.static .chapter{min-height:auto}
+</style>
+<header><strong>KINFIELD</strong><a href="#details">Build notes</a></header>
+<main>
+  <div class="story" id="story">
+    <figure class="visual">
+      <img alt="Mineral-green desk lamp with a brass stem" width="960" height="540" src="poster.webp">
+      <canvas aria-hidden="true"></canvas>
+    </figure>
+    <div>
+      <section class="chapter" id="assembled"><p class="eyebrow">01 / Assembled</p><h1>Light in three parts.</h1><p>A desk lamp study in mineral green, brass and warm diffusion.</p></section>
+      <section class="chapter" id="separated"><p class="eyebrow">02 / Separated</p><h2>Give the shade room.</h2><p>The shade and diffuser lift away from the stem to show how the layers sit together.</p></section>
+      <section class="chapter" id="returned"><p class="eyebrow">03 / Reassembled</p><h2>Back to the desk.</h2><p>The pieces return to their opening position. The camera settles lower to show the diffuser.</p><a href="#details">Open the build notes</a></section>
+    </div>
+  </div>
+  <section class="action" id="details"><h2>Build notes.</h2><details><summary>How the shot was designed</summary><p>An original Blender scene. The rotating camera and the lamp pieces have separate keyframes.</p><a href="shot.py" download>Download the Blender scene script</a></details></section>
+</main>
+<footer><a href="#assembled">Back to the opening</a><span>Kinfield · a fictional product study</span></footer>
+<script>
+  if (location.protocol !== 'file:') import('../../skills/cinematic-landing/references/motionsites/scrub.js').then(({createFilm}) => {
+    const story = document.querySelector('#story');
+    const preference = matchMedia('(prefers-reduced-motion: reduce)');
+    const connection = navigator.connection;
+    const visual = story.querySelector('.visual');
+    const end = story.querySelector('#returned');
+    const film = createFilm(visual.querySelector('canvas'), {
+      clips: ['lift.mp4', 'return.mp4'], stills: [null, null, 'end.webp'], fit: 'contain',
+    });
+    let raf;
+    const paint = () => {
+      raf = undefined;
+      story.classList.toggle('static', preference.matches || Boolean(connection?.saveData));
+      const rect = story.getBoundingClientRect();
+      const first = story.querySelector('#assembled').getBoundingClientRect();
+      const middle = story.querySelector('#separated').getBoundingClientRect();
+      const last = end.getBoundingClientRect();
+      const top = visual.clientHeight * (innerWidth > 700 ? 0 : 1);
+      const travel = Math.max(0, top - first.top);
+      const split = middle.top - first.top;
+      const length = last.top - first.top;
+      const t = travel <= split ? travel / split : 1 + (travel - split) / (length - split);
+      film.draw(rect.bottom <= 0 ? 2 : t);
+    };
+    const schedule = () => { raf ??= requestAnimationFrame(paint); };
+    addEventListener('scroll', schedule, { passive: true });
+    addEventListener('resize', schedule);
+    preference.addEventListener('change', schedule);
+    connection?.addEventListener('change', schedule);
+    addEventListener('pagehide', event => {
+      if (event.persisted) return;
+      film.dispose();
+      cancelAnimationFrame(raf);
+      removeEventListener('scroll', schedule);
+      removeEventListener('resize', schedule);
+      preference.removeEventListener('change', schedule);
+      connection?.removeEventListener('change', schedule);
+    });
+    paint();
+  }).catch(() => {}); // A static page remains usable if the optional module cannot load.
+</script>
+</html>

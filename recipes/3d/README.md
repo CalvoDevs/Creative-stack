@@ -17,4 +17,14 @@ El script renderiza dos imágenes de 320 × 240 con la escena inicial de Blender
   -P recipes/3d/check-cuda.py -- ./prueba-3d/cuda-comprobacion.png
 ```
 
+## Modelo y texturas CC0 para web
+
+Si necesitás reutilizar un modelo en un sitio, seguí la
+[receta de web-asset](../../tools/web-asset/README.md). Descarga un glTF de
+Poly Haven, permite aplicar un material de ambientCG en Blender y usa
+glTF Transform sobre una copia del GLB. Validá esa copia y abrila en el
+visor que la va a usar; conservá el `.blend` y las texturas originales.
+
+## Alcance de la prueba de Blender y Bob
+
 En la máquina usada para la prueba original se observaron las dos imágenes y la exportación a GLB. Eso no garantiza el rendimiento de una escena más grande ni sustituye una prueba en tu equipo. Consultá el [manual de CUDA de Blender](https://docs.blender.org/manual/en/5.2/render/cycles/gpu_rendering.html#cuda-nvidia) y las [publicaciones de Bob](https://github.com/bndrwe/bob/releases/tag/v1.2.1) para comprobar compatibilidad.
