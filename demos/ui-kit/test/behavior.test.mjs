@@ -13,6 +13,18 @@ test('redacts nested credentials without changing the request or harmless argume
   assert.equal(safeToolArgs('not structured, might contain a secret'), '[oculto]');
 });
 
+test('redacts credential keys but leaves unrelated key names visible', () => {
+  const harmless = { key: 'K', keyboard: 'QWERTY', monkey: 'capuchino', primaryKey: 1, designingKey: 'icono' };
+  const keys = ['accessKey', 'accessKeyId', 'secretKey', 'secretAccessKey', 'awsSecretAccessKey', 'AWS_ACCESS_KEY_ID', 'signing-key', 'encryptionKey'];
+  const credentials = Object.fromEntries(keys.map(name => [name, 'fixture']));
+  const expected = [{ ...harmless, ...Object.fromEntries(keys.map(name => [name, '[oculto]'])) }];
+  const input = [{ ...harmless, ...credentials }];
+  const original = structuredClone(input);
+  assert.deepEqual(safeToolArgs(input), expected);
+  assert.deepEqual(safeToolArgs(JSON.stringify(input)), expected);
+  assert.deepEqual(input, original);
+});
+
 test('retry calls the app once only when wired on a failed card', () => {
   let calls = 0;
   const execute = () => { calls++; };

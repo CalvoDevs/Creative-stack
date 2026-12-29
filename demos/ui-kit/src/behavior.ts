@@ -8,7 +8,7 @@ export function safeToolArgs(args: unknown): unknown {
     if (!value || typeof value !== 'object') return HIDDEN;
     return JSON.parse(JSON.stringify(value, (key, item: unknown) => {
       const name = key.toLowerCase().replace(/[^a-z0-9]/g, '');
-      return /^(?:cookie|setcookie|authorization|proxyauthorization|credentials?)$|(?:apikey|token|secret|password|passphrase|privatekey|clientkey)$/.test(name)
+      return /^(?:cookie|setcookie|authorization|proxyauthorization|credentials?|(?:aws)?(?:accesskey(?:id)?|secretaccesskey)|secretkey|signingkey|encryptionkey)$|(?:apikey|token|secret|password|passphrase|privatekey|clientkey)$/.test(name)
         ? HIDDEN : item;
     }));
   } catch {
