@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Cinco diapositivas sobre un banco local de componentes de interfaz.">
+<link rel="icon" href="data:,">
+<title>Banco de interfaces · Presentación</title>
+<style>
+  :root { font-family: system-ui, sans-serif; background: #17252a; color: #eff4e8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100svh; display: grid; align-content: center; justify-items: center; gap: 1rem; padding: 1rem; }
+  .stage { width: min(100%, 84rem, max(18rem, calc((100svh - 7rem) * 16 / 9))); aspect-ratio: 16 / 9; position: relative; container-type: inline-size; }
+  .slide { position: absolute; inset: 0; overflow: hidden; padding: 4.8cqw 5.6cqw; color: #17252a; background: #eaf0e4; border-radius: 0.6cqw; animation: enter 180ms ease-out; print-color-adjust: exact; }
+  .slide[hidden] { display: none; }
+  .slide:nth-child(even) { background: #d8ebe3; }
+  .slide::after { content: ''; position: absolute; inset: 4.8cqw 5.6cqw auto auto; width: 4cqw; height: 4cqw; border: 0.72cqw solid #176450; border-right: 0; border-bottom: 0; }
+  .folio { margin: 0 8cqw 0 0; color: #1a5c4d; font: 700 2.4cqw/1.2 ui-monospace, monospace; letter-spacing: .09em; text-transform: uppercase; }
+  h1, h2 { margin: 5cqw 0 2.8cqw; font: 700 9.2cqw/.94 Georgia, serif; letter-spacing: -.055em; }
+  .copy { margin: 0; max-width: 75cqw; font-size: 3.7cqw; line-height: 1.25; }
+  .stamp { position: absolute; right: 5.6cqw; bottom: 4.4cqw; left: 5.6cqw; border-top: .2cqw solid #7f9c90; padding-top: 1.3cqw; margin: 0; font: 700 2.8cqw/1.15 ui-monospace, monospace; }
+  nav { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: .5rem; }
+  button { font: inherit; font-weight: 650; min-height: 44px; padding: .55rem .85rem; border: 1px solid #78968b; border-radius: .32rem; background: #eaf0e4; color: #17252a; cursor: pointer; }
+  button:disabled { background: #26393e; color: #c2d1ca; cursor: default; }
+  button:not(:disabled):hover { background: #bbdfcf; }
+  button:focus-visible { outline: 3px solid #d9ff91; outline-offset: 3px; }
+  output { min-width: 3.25rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .print { margin-left: .4rem; }
+  @keyframes enter { from { opacity: .7; } to { opacity: 1; } }
+  @media (prefers-reduced-motion: reduce) { .slide { animation: none; } }
+  @page { size: 12in 6.75in; margin: 0; }
+  @media print {
+    body { display: block; background: white; padding: 0; }
+    nav { display: none; }
+    .stage { width: 12in; height: auto; aspect-ratio: auto; }
+    .slide, .slide[hidden] { display: block; position: relative; width: 12in; height: 6.75in; border-radius: 0; animation: none; break-after: page; }
+    .slide:last-child { break-after: auto; }
+  }
+</style>
+</head>
+<body>
+<main class="stage" aria-label="Diapositivas">
+  <section class="slide">
+    <p class="folio">Cuaderno de pruebas / 01</p>
+    <h1>Banco de<br>interfaces</h1>
+    <p class="copy">Seis recursos gratuitos probados en local.</p>
+    <p class="stamp">React 19 · Tailwind 4 · HTML</p>
+  </section>
+  <section class="slide" hidden>
+    <p class="folio">affectUI / 02</p>
+    <h2>Una llamada<br>que falló</h2>
+    <p class="copy">La tarjeta muestra el estado y deja reintentar sin enseñar las credenciales.</p>
+    <p class="stamp">Ejecutando → Error → Reintento</p>
+  </section>
+  <section class="slide" hidden>
+    <p class="folio">EvilCharts / 03</p>
+    <h2>Una serie<br>de seis días</h2>
+    <p class="copy">La línea se dibuja sin animación. La tabla muestra los valores exactos.</p>
+    <p class="stamp">Día → Recortes procesados</p>
+  </section>
+  <section class="slide" hidden>
+    <p class="folio">Konva / 04</p>
+    <h2>Dos marcas<br>en un plano</h2>
+    <p class="copy">Elegí una marca, arrastrala o movela con las flechas. Descargá el plano en PNG.</p>
+    <p class="stamp">Flecha: 4 px · Mayús + flecha: 16 px</p>
+  </section>
+  <section class="slide" hidden>
+    <p class="folio">Entrega local / 05</p>
+    <h2>Un archivo<br>para presentar</h2>
+    <p class="copy">Abrí el HTML sin conexión. Imprimí las cinco diapositivas para compartirlas en PDF.</p>
+    <p class="stamp">Lucide y Archivo acompañan la app.</p>
+  </section>
+</main>
+<nav aria-label="Navegación de diapositivas">
+  <button type="button" id="prev" disabled>Anterior</button>
+  <output id="progress" aria-live="polite" aria-label="Diapositiva">1 / 5</output>
+  <button type="button" id="next">Siguiente</button>
+  <button type="button" class="print" id="print">Imprimir PDF</button>
+</nav>
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  const progress = document.getElementById('progress');
+  let active = 0;
+
+  function show(index) {
+    active = Math.max(0, Math.min(index, slides.length - 1));
+    slides.forEach((slide, i) => { slide.hidden = i !== active; });
+    progress.textContent = `${active + 1} / ${slides.length}`;
+    prev.disabled = active === 0;
+    next.disabled = active === slides.length - 1;
+  }
+
+  prev.addEventListener('click', () => show(active - 1));
+  next.addEventListener('click', () => show(active + 1));
+  document.getElementById('print')?.addEventListener('click', () => window.print());
+  document.addEventListener('keydown', (event) => {
+    if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    const targets = { ArrowRight: active + 1, PageDown: active + 1, ArrowLeft: active - 1, PageUp: active - 1, Home: 0, End: slides.length - 1 };
+    if (!Object.hasOwn(targets, event.key)) return;
+    event.preventDefault();
+    show(targets[event.key]);
+  });
+</script>
+</body>
+</html>
