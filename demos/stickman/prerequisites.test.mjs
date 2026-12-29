@@ -1,9 +1,23 @@
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
-import {existsSync, mkdtempSync, rmSync} from 'node:fs';
+import {existsSync, mkdtempSync, rmSync, symlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import test from 'node:test';
+
+for (const [layout, target] of [['Debian', 'usr/lib64'], ['Arch', 'usr/lib'], ['sin enlace', null]]) {
+  test(`/lib64 en ${layout}: reproduce el enlace del host`, async () => {
+    const {lib64Args} = await import('./render.mjs');
+    const scratch = mkdtempSync(join(tmpdir(), 'stickman-lib64-'));
+    try {
+      const path = join(scratch, 'lib64');
+      if (target) symlinkSync(target, path);
+      assert.deepEqual(lib64Args(path), target ? ['--symlink', target, '/lib64'] : []);
+    } finally {
+      rmSync(scratch, {recursive: true});
+    }
+  });
+}
 
 const cwd = new URL('.', import.meta.url);
 

@@ -1,6 +1,6 @@
 import {spawn, spawnSync} from 'node:child_process';
 import {once} from 'node:events';
-import {accessSync, constants, copyFileSync, existsSync, mkdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync} from 'node:fs';
+import {accessSync, constants, copyFileSync, existsSync, mkdirSync, readFileSync, readlinkSync, realpathSync, rmSync, statSync, writeFileSync} from 'node:fs';
 import {basename, delimiter, dirname, join, resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {performance} from 'node:perf_hooks';
@@ -182,9 +182,18 @@ async function render(mode, start, end) {
   phase('Total', begin);
 }
 
-if (process.argv[2] === '--worker') {
+export function lib64Args(path = '/lib64') {
+  try {
+    return ['--symlink', readlinkSync(path), '/lib64'];
+  } catch (error) {
+    if (error.code === 'ENOENT') return [];
+    throw error;
+  }
+}
+
+if (import.meta.main && process.argv[2] === '--worker') {
   await render(process.argv[3], Number(process.argv[4]), Number(process.argv[5]));
-} else {
+} else if (import.meta.main) {
   const args = process.argv.slice(2);
   const scenes = JSON.parse(readFileSync(join(root, 'scenes.json'), 'utf8'));
   const bounds = [0];
@@ -229,7 +238,7 @@ if (process.argv[2] === '--worker') {
       for (const name of ['timing.json', 'narration.wav']) copyFileSync(join(output, name), join(prefix, name));
     }
     run('bwrap', ['--unshare-all', '--die-with-parent', '--clearenv',
-      '--ro-bind', '/usr', '/usr', '--symlink', 'usr/lib', '/lib', '--symlink', 'usr/lib64', '/lib64',
+      '--ro-bind', '/usr', '/usr', '--symlink', 'usr/lib', '/lib', ...lib64Args(),
       '--symlink', 'usr/bin', '/bin', '--ro-bind', '/etc/fonts', '/etc/fonts',
       '--ro-bind', '/etc/ld.so.cache', '/etc/ld.so.cache', '--ro-bind', '/etc/alternatives', '/etc/alternatives',
       ...(!chrome.startsWith('/usr/') ? ['--ro-bind', chromeDir, '/browser'] : []),
