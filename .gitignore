@@ -40,3 +40,5 @@ playwright-profile/
 !/assets/portada.mp4
 !/demos/portada/output/portada.mp4
 !/demos/explicador-edicion/output/video.mp4
+!/demos/kinfield/lift.mp4
+!/demos/kinfield/return.mp4
