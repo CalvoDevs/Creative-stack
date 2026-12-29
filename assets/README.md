@@ -91,6 +91,11 @@ alcance de cada ejemplo.
 | [Página de Kinfield](capturas/kinfield-pagina.webp) | Vistas de escritorio y móvil emulado del capítulo «Separated» de la [demo Kinfield](../demos/kinfield/README.md), capturadas en Chrome. |
 | [Vistas de UI Unslopper](capturas/ui-unslopper-vistas.webp) | Portada de [Pulso Barbería](../demos/pulso-barberia/README.md) en escritorio y móvil emulado, capturada con [UI Unslopper](../skills/ui-unslopper/README.md) y las opciones `--viewport both --theme light`. |
 | [Clip vertical: crop y fit](capturas/shorts-crop-y-fit.webp) | Fotograma del segundo 8,6 del [explicador de edición](../demos/explicador-edicion/output/video.mp4) en los dos encuadres de `video-cut`. El texto pertenece al video mudo de origen; no hay SRT. |
+| [Stickman](capturas/stickman-contacto.webp) | Doce fotogramas del render original de [Dejá una pista](../demos/stickman/README.md); la imagen no incluye el audio de referencia. |
+| [Banco de interfaces](capturas/banco-ui.webp) | Captura Vite/Chrome a 1440 px del [banco](../demos/ui-kit/README.md), con datos ficticios. |
+| [HyperFrames](capturas/hyperframes.webp) | Fotograma a 4,8 s de la [escena HTML](../demos/hyperframes/README.md), exportada sin audio. |
+
+Las tres capturas tienen un [registro de origen y conversión](../docs/assets/src/capturas.md).
 
 ## Diagrama del flujo
 

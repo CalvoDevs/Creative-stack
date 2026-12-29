@@ -1,6 +1,6 @@
 ---
 name: creative-studio
-description: "Trigger: generar imagen, image generation, Google Flow, storyboard, video animado, animated video, editar grabación, footage editing, Blender, Bob, 3D asset, revisar rediseño, redesign QA, SEO web, website SEO, revisión defensiva, defensive security review. Choose the creative tool and the smallest useful check."
+description: "Trigger: generar imagen, image generation, Google Flow, storyboard, stickman, monigote, video explicativo animado, video animado, animated video, editar grabación, footage editing, Blender, Bob, 3D asset, revisar rediseño, redesign QA, SEO web, website SEO, revisión defensiva, defensive security review. Choose the creative tool and the smallest useful check."
 license: Apache-2.0
 metadata:
   author: gentleman-programming
@@ -23,7 +23,8 @@ Use for media production, redesign verification, public-page SEO, or authorized 
 | Need | Choose |
 | --- | --- |
 | Generate an image | [Flow images](references/flow-images.md): use `flow-images` if available; else a paste-ready prompt. Default: one image, neutral background, 16:9 if configured in the project. |
-| 2D explainer | Project-local Motion Canvas. Default: 16:9, about 30–45 seconds, silent, one message. See [animated video](references/animated-video.md). |
+| 2D explainer or stickman | Project-local Motion Canvas. Default: 16:9, about 30–45 seconds, silent, one message. Use the [stickman template](../../demos/stickman/README.md) for a character. See [animated video](references/animated-video.md). |
+| Video from a scene already drawn in HTML/CSS | Optional project-local HyperFrames, using the [silent pilot](../../demos/hyperframes/README.md). |
 | Product or launch video built from React UI | Project-local Remotion, licence check first. See [animated video](references/animated-video.md). |
 | 3D camera blocking | Project-local Three.js. See [animated video](references/animated-video.md). |
 | Edit recorded footage | `video-cut` (FFmpeg; Kdenlive for manual editing). Default: trim long pauses, repeated sentences and fillers, keep natural breathing room, add Spanish captions. See [recorded footage](references/recorded-footage.md). |
@@ -36,7 +37,7 @@ Use for media production, redesign verification, public-page SEO, or authorized 
 ## Execution Steps
 
 1. Read only the matching reference. Confirm availability and permission before touching tools, accounts or files.
-2. For animation: get approval for both the storyboard and the still before rendering. Start silent. Use only audio the user owns or licensed media whose terms were checked. This repository does not provide an audio generator.
+2. For animation: get approval for both the storyboard and the still before rendering. Start silent. For local narration, keep TeHablo as the default; see the optional [Kokoro CPU recipe](../../recipes/kokoro/README.md). Use only audio the user owns or licensed media whose terms were checked. No model weights or sample voices are bundled.
 3. For web work, preserve the governing design skill and its finish gate. Add no second set of design rules.
 
 ## Output Contract
@@ -45,4 +46,4 @@ Return files or findings, observed checks, and what remains untested. Ask for ap
 
 ## References
 
-Open the decision-table references as needed. The included tools are [Flow images](../../tools/flow-images) and [video-cut](../../tools/video-cut). See [third-party notices](THIRD-PARTY-NOTICES.md).
+Open the decision-table references as needed. The included tools are [Flow images](../../tools/flow-images) and [video-cut](../../tools/video-cut). See the [design reference list and reuse limits](references/design-references.md) and [third-party notices](THIRD-PARTY-NOTICES.md).

@@ -37,7 +37,8 @@
 <p align="center">
   <a href="#qué-es">Qué es</a> · <a href="#qué-hace">Qué hace</a> ·
   <a href="#cómo-funciona">Cómo funciona</a> · <a href="#casos-de-uso">Casos de uso</a> ·
-  <a href="#cómo-usarlo">Cómo usarlo</a> · <a href="#por-qué-usarlo">Por qué usarlo</a> ·
+  <a href="#cómo-usarlo">Cómo usarlo</a> · <a href="#pruebas-y-evidencia">Pruebas y evidencia</a> ·
+  <a href="#por-qué-usarlo">Por qué usarlo</a> ·
   <a href="#ventajas">Ventajas</a> · <a href="#límites-y-riesgos">Límites y riesgos</a> ·
   <a href="#requisitos">Requisitos</a> · <a href="#instalación">Instalación</a> ·
   <a href="#qué-incluye">Qué incluye</a> · <a href="#agradecimientos">Agradecimientos</a> ·
@@ -101,6 +102,29 @@ imagen de origen, las máscaras y los tiempos del bucle.
   <a href="demos/portada/output/storyboard.png"><img src="assets/portada-storyboard.webp" width="680" alt="Nueve fotogramas en cuadrícula: la cámara, las tijeras y el cubo cambian de posición alrededor del mismo rostro de perfil."></a>
   <br><sub>Hoja de fotogramas del render original de Motion Canvas, anterior al logo. Abrila para comparar el primer salto de los recortes y su vuelta al punto de partida.</sub>
 </p>
+
+#### Dejá una pista: un personaje para un explicador vertical
+
+<p align="center">
+  <a href="assets/capturas/stickman-contacto.webp"><img src="assets/capturas/stickman-contacto.webp" width="505" alt="Doce fotogramas del stickman: saluda, piensa, señala, camina y levanta los brazos junto a una tarjeta de pruebas y subtítulos en español."></a>
+  <br><sub>Hoja del render original de Motion Canvas; abrila para leer cómo la búsqueda de «Café» pasa de una nota a una prueba.</sub>
+</p>
+
+El [proyecto Stickman](demos/stickman/README.md) separa las poses, el guion
+por escenas y los subtítulos. Probá la vista previa muda sin instalar los
+modelos de voz. El audio del render original no se incluye: no se confirmaron
+los derechos de publicación de la voz.
+
+#### Del plano al video: una escena en HTML
+
+<p align="center">
+  <a href="assets/capturas/hyperframes.webp"><img src="assets/capturas/hyperframes.webp" width="330" alt="Fotograma vertical de Del plano al video: Montaje está resaltado y el cabezal cruza la segunda de tres tomas, Puente."></a>
+  <br><sub>Fotograma a 4,8 s del render mudo de HyperFrames: se ve dónde cae el corte entre tomas.</sub>
+</p>
+
+En [HyperFrames](demos/hyperframes/README.md), el mismo archivo HTML dibuja
+el boceto, el montaje y la salida. El piloto dura diez segundos; usalo como
+punto de partida si la escena ya se arma con HTML y CSS.
 
 ### Editar una grabación que ya existe
 
@@ -302,6 +326,17 @@ los hallazgos de diseño, uso y accesibilidad y proponer correcciones. La
 herramienta no edita la página ni certifica WCAG; sus comprobaciones de
 teclado no reemplazan una prueba con lectores de pantalla.
 
+#### Banco de interfaces: probar componentes con datos ficticios
+
+<p align="center">
+  <a href="assets/capturas/banco-ui.webp"><img src="assets/capturas/banco-ui.webp" width="680" alt="Banco de interfaces en Chrome: tres tarjetas de llamada, un gráfico de seis días y un plano con las marcas A y B."></a>
+  <br><sub>Captura del banco compilado a 1440 px: la llamada fallida muestra los argumentos ocultos y el botón Reintentar.</sub>
+</p>
+
+El [banco](demos/ui-kit/README.md) reúne seis recetas. Podés reintentar una
+llamada ficticia, abrir la tabla del gráfico o mover y exportar las marcas
+del plano. La presentación HTML se abre por separado, sin conexión.
+
 <a name="cómo-funciona"></a>
 <h2 align="center">Cómo funciona</h2>
 
@@ -421,6 +456,15 @@ con una cotización visible de cero créditos; no se comparó el saldo antes y
 después. Consultá los [cambios registrados](CHANGELOG.md) y el
 [alcance del verificador](docs/mantenimiento.md#comprobaciones-antes-de-enviar-cambios).
 
+El 29 de diciembre se probaron copias de los tres proyectos nuevos:
+[Stickman](demos/stickman/README.md#verificar) pasó 18 pruebas y generó
+30 fotogramas mudos; [HyperFrames](demos/hyperframes/README.md#preparación)
+validó el HTML sin avisos y renderizó 300 fotogramas sin audio; el
+[banco](demos/ui-kit/README.md#verificación) pasó cinco pruebas y su control
+de Chrome a 1440, 1024, 768 y 390 px. La
+[comparación de voces en CPU](recipes/kokoro/README.md) conserva las medidas
+originales de una toma por voz, no sus WAV.
+
 <a name="por-qué-usarlo"></a>
 <h2 align="center">Por qué usarlo</h2>
 
@@ -471,7 +515,7 @@ muestra el cálculo con un caso que podés repetir.
   compartirlo con terceros. Si usás planos de apoyo, verificá sus derechos.
 - **Animación.** Remotion y Three.js para *video* son rutas documentadas, sin
   un render verificado acá. El uso de Three.js en Pulso sí corresponde a una
-  demo web. Los dos proyectos de Motion Canvas usan Vite solo para compilar una
+  demo web. Los tres proyectos de Motion Canvas usan Vite solo para compilar una
   página estática; no levantes ni expongas su servidor de desarrollo.
 - **Web.** Una prueba a 390 px en un navegador no sustituye un teléfono real.
   Una revisión pública de SEO no comprueba indexación real ni promete alcanzar
@@ -568,8 +612,11 @@ manuales; las demos con exportaciones incluidas se pueden consultar primero.
   exportar tomas y [web-asset](tools/web-asset/README.md) para preparar un GLB
   web. El worker y los modelos de WhisperX se configuran afuera del repositorio.
 - [`demos/`](demos/): los proyectos editables de la portada y del explicador,
-  Pulso Barbería y [Kinfield](demos/kinfield/README.md).
-  [`recipes/3d/`](recipes/3d/) trae la prueba para Blender y Bob, sin sus binarios.
+  Pulso Barbería, [Kinfield](demos/kinfield/README.md),
+  [Stickman](demos/stickman/README.md), [HyperFrames](demos/hyperframes/README.md)
+  y el [banco de interfaces](demos/ui-kit/README.md): siete demos.
+- [`recipes/`](recipes/): Blender y Bob en [3D](recipes/3d/), sin sus binarios;
+  [Kokoro y Pocket TTS](recipes/kokoro/README.md) en CPU, sin pesos ni audio.
 - [`assets/`](assets/README.md), [`docs/`](docs/) y [`scripts/`](scripts/): arte
   y diagramas con su procedencia, las guías y el verificador del árbol. El
   [catálogo](docs/catalogo.md) distingue código incluido de referencias externas.
@@ -595,7 +642,9 @@ pruebas de configuración de `video-cut`, sin cuenta de Flow ni worker real.
 
 - [Creative-stack](https://github.com/CalvoDevs/Creative-stack), de CalvoDev ([MIT](LICENSE) para el trabajo original): reúne las guías, las herramientas y las demos.
 - [flow-mcp](https://github.com/GTAI-1/flow-mcp), de GTAI-1 ([ISC](tools/flow-images/LICENSE)): código de origen del conector de imágenes.
-- [Motion Canvas](https://motioncanvas.io/), del equipo de Motion Canvas ([MIT](https://github.com/motion-canvas/motion-canvas/blob/main/LICENSE)): motor de la portada y el explicador.
+- [Motion Canvas](https://motioncanvas.io/), del equipo de Motion Canvas ([MIT](demos/stickman/MOTION-CANVAS-MIT.txt)): motor de la portada, el explicador y Stickman.
+- [HyperFrames](https://github.com/heygen-com/hyperframes) (Apache-2.0): render del piloto en HTML.
+- [Componentes y tipografía del banco](demos/ui-kit/README.md#licencia): avisos de las piezas incluidas y de la presentación que se usó como referencia.
 - [Three.js](https://threejs.org/), de Ricardo Cabello y colaboradores ([MIT](demos/pulso-barberia/THREE-LICENSE.txt)): vista 3D de Pulso Barbería.
 - [Mario Ortiz Valenzuela](https://www.youtube.com/watch?v=TAOh0HiG_1s) ([términos de YouTube](https://www.youtube.com/t/terms)): referencia para la guía cinematográfica; Pulso usa un diseño y contenido propios.
 - [Archify](https://github.com/tt-a1i/archify), de tt-a1i (Apache-2.0, [revisión fijada](https://github.com/tt-a1i/archify/tree/d6b0f71f25a3337ed2fcd09c973cacf67be7baba)): exportó el diagrama a partir del flujo descrito en la skill.

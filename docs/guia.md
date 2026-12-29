@@ -39,6 +39,9 @@ empalmes y que los textos tengan tiempo para leerse. El
 [explicador](../demos/explicador-edicion/README.md) muestra los archivos que
 permiten hacer esa revisión; la
 [portada](../demos/portada/README.md) muestra otra salida, un GIF mudo en bucle.
+Para un personaje, probá las poses del [Stickman](../demos/stickman/README.md).
+Si ya dibujaste la escena en HTML, el [piloto HyperFrames](../demos/hyperframes/README.md)
+muestra esa ruta local. No adjuntes una voz al render sin comprobar sus derechos.
 
 Para un video basado en una interfaz React, identificá el estado que hay que
 mostrar y compartí una copia autorizada de la app. Para probar una cámara 3D,
@@ -99,6 +102,9 @@ Si es para web y no hace falta modelar de cero, probá la
   Si querés que el desplazamiento explique cómo se arma un objeto, mirá
   [cinematic-landing](../skills/cinematic-landing/SKILL.md) y probá el contraste
   entre la animación y la tarea concreta de [Pulso Barbería][pulso].
+- **Componentes.** Para una tarjeta de llamada, un gráfico de líneas o un
+  plano con marcas, abrí el [banco de interfaces](../demos/ui-kit/README.md).
+  Tiene recetas fijadas y un ejemplo que podés probar con datos ficticios.
 - **Auditoría de una URL.** «Auditá la interfaz de esta página en escritorio
   y móvil. Citá qué falla y qué cambiarías, sin editarla».
   [UI Unslopper](../skills/ui-unslopper/README.md) junta capturas y medidas;

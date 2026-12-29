@@ -29,7 +29,7 @@ venga instalada ni que se haya probado de punta a punta.
 
 | Herramienta | Veredicto | Motivo y alcance |
 | --- | --- | --- |
-| [Motion Canvas](https://motioncanvas.io/) | Integrar por proyecto | Renderizó la portada animada y el explicador de 12 segundos, ambos sin audio. |
+| [Motion Canvas](https://motioncanvas.io/) | Integrar por proyecto | Renderizó la portada, el explicador y el [Stickman](../demos/stickman/README.md). La vista previa pública del personaje no requiere voz. |
 | [Remotion](https://www.remotion.dev/) y [React](https://react.dev/) | Integrar como guía | Permite planear un video con la interfaz de la app. Revisá la licencia de Remotion antes de usarlo; no hay un render de prueba aquí. |
 | [Three.js](https://threejs.org/) | Integrar como guía para video | Sirve para probar movimientos de cámara con figuras simples. La demo web usa Three.js, pero no prueba esta ruta de video. |
 | [LABS][fuente-labs], [@sanjii][fuente-sanjii], [Matt Penny][fuente-penny], [Cinetic][cinetic] y [Motionmaxxing][motionmaxxing] | Adaptar | Guion previo, pruebas de encuadre, continuidad entre planos y tiempo para leer el resultado. Se toman técnicas, no prompts ni paquetes. |
@@ -38,7 +38,9 @@ venga instalada ni que se haya probado de punta a punta.
 | [Huashu Motion][huashu] y Real SFX | Adaptar el método | Marcar tiempos de acción y sonido para revisar el ritmo. Sin instalar paquetes ni generar audio con ellos. No se identificó una fuente de software verificable para Real SFX. |
 | [Rhubarb Lip Sync][rhubarb] | Integrar si hay un personaje que habla | Alinea la boca con audio autorizado que ya existe. No crea una voz ni hace falta en los ejemplos mudos. |
 | [Higgsfield][higgsfield], su [CLI][higgsfield-cli], modelos web y Supercomputer; [Earshot][earshot] | Aplazar el uso | Las demos no requieren cuentas, créditos ni audio generado. No se incluye una conexión a Higgsfield ni se verificó el acceso. |
-| [Manim][manim], [HyperFrames][hyperframes], [Spark][spark], [img2threejs][img2threejs] y [three.quarks][quarks] | Aplazar | Solo reevaluar si un proyecto necesita fórmulas animadas, otra composición de video, nubes de puntos o partículas. |
+| [HyperFrames][hyperframes] | Integrar como opción local | [Piloto de 10 segundos](../demos/hyperframes/README.md), fijado a 0.10.81. Usalo si la escena ya está en HTML/CSS. |
+| TeHablo, Pocket TTS y Kokoro | Mantener TeHablo como ruta habitual; Kokoro opcional | [Comparación en CPU](../recipes/kokoro/README.md) de una toma por voz. No se redistribuyen voces ni pesos. |
+| [Manim][manim], [Spark][spark], [img2threejs][img2threejs] y [three.quarks][quarks] | Aplazar | Reevaluar si el proyecto necesita fórmulas animadas, nubes de puntos o partículas. |
 | [Real-ESRGAN][esrgan] para video y [Higgsfield Skills][higgsfield-skills] | Descartar en esta ruta | No se necesita mejorar resolución ni instalar un paquete con más capacidades para las demos locales. |
 
 [fuente-labs]: https://www.youtube.com/watch?v=8DVWyRjdcXA
@@ -110,6 +112,8 @@ venga instalada ni que se haya probado de punta a punta.
 | [Impeccable](https://github.com/pbakaus/impeccable) | Integrar por separado | Sirve para revisar y pulir una interfaz existente. No se copia su paquete ni se agrega otra lista de comprobaciones a la ruta. |
 | [Unslop](https://github.com/heydamir/unslop) y [Learn Taste](https://aiforui.dev/skills/learn-taste) | Adaptar | Dar lugar a un detalle real del producto y pedir aprobación antes de fijar una preferencia permanente en un proyecto. |
 | [Motion][motion], [Anime.js][anime], [Ola][ola], [Shifty][shifty], [Two.js][two], [Sonner][sonner] | Aplazar como dependencias | Agregar una biblioteca a una interfaz solo si no alcanza lo que ya usa ese proyecto. |
+| [Banco de interfaces](../demos/ui-kit/README.md) | Integrar por proyecto | Una tarjeta gratuita de affectUI, un gráfico de EvilCharts, Konva, Lucide y Archivo. Frontend Slides se consultó como referencia para una presentación HTML propia. |
+| [Referencias de diseño](../skills/creative-studio/references/design-references.md) | Consultar | Ejemplos de composición, fuentes, fondos y poses. La lista distingue acceso público de permisos para copiar. |
 | [Archify](https://github.com/tt-a1i/archify) | Enlazar | Sirve para documentación con diagramas de flujos, estructura o datos. No es un requisito para ninguna demo. |
 
 [motion]: https://github.com/motiondivision/motion

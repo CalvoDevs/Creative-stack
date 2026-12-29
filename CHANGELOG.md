@@ -1,5 +1,15 @@
 # Cambios
 
+## 2026-12-29 · Stickman, HyperFrames y banco de interfaces
+
+- Agrega un personaje articulado de Motion Canvas con seis poses, vista
+  previa muda y guía para narración y subtítulos locales.
+- Incluye un piloto vertical de HyperFrames y una receta para comparar
+  Kokoro con TeHablo en CPU. Se publican fotogramas, no voces ni pesos.
+- Suma el banco de interfaces con seis recetas y una presentación HTML,
+  actualiza las rutas de creative-studio y registra los límites de reutilización
+  en las referencias de diseño.
+
 ## 2026-12-29 · Auditoría UI, clips y modelos web
 
 - Agrega `ui-unslopper` para auditar una URL con Chrome y axe-core, y
