@@ -32,11 +32,16 @@ No se reprodujo audio.
 ## Repetir en local
 
 Desde `recipes/kokoro`, en Linux con Bubblewrap y `flock`. El lock incluye
-una rueda CPU de Torch para Linux x86-64 y Python 3.12. Se probó con
-uv 0.14.0, FFmpeg 7.1.6,
+una rueda CPU de Torch para Linux x86-64, glibc 2.28 o posterior y
+CPython 3.12. Se probó con uv 0.14.0, FFmpeg 7.1.6,
 Pocket TTS 4.0.1 en el entorno de TeHablo y WhisperX 3.8.6. Indicá en tu
 terminal las rutas a esos entornos y a sus cachés preparadas. La receta no
 clona voces ni llama al servicio de TeHablo.
+
+El [lock](requirements.txt) muestra la cadena spaCy → Weasel → `httpx2` →
+`httpcore2`. Los dos paquetes HTTP son de
+[pydantic/httpx2](https://github.com/pydantic/httpx2/tree/v2.12.0);
+`uv pip sync --require-hashes` verifica el SHA-256 de cada rueda instalada.
 
 ```sh
 export TMPDIR="$(mktemp -d -p /var/tmp)"
@@ -62,8 +67,8 @@ uv_local() {
     UV_NO_CONFIG=1 UV_CACHE_DIR="$TMPDIR/uv" uv "$@"
 }
 uv_local venv --python 3.12 --no-python-downloads .venv
-uv_local pip sync --python .venv/bin/python --only-binary :all: \
-  --default-index https://pypi.org/simple requirements.txt
+uv_local pip sync --require-hashes --python .venv/bin/python \
+  --only-binary :all: --default-index https://pypi.org/simple requirements.txt
 bash heavy env -i PATH="$PATH" HOME="$TMPDIR" TMPDIR="$TMPDIR" \
   HF_HOME="$TMPDIR/hf-kokoro" HF_HUB_DISABLE_TELEMETRY=1 \
   HF_HUB_DISABLE_IMPLICIT_TOKEN=1 HF_HUB_DISABLE_XET=1 \
@@ -126,7 +131,7 @@ PY
   sin_red "$WHISPERX_BIN" "output/$voz.wav" --model small --device cpu \
     --compute_type int8 --batch_size 8 --threads 4 --language es \
     --vad_method silero --no_align \
-    --output_format json --output_dir output --task transcribe --verbose False
+    --output_format json --output_dir output --task transcribe
 done
 .venv/bin/python -B wer.py guion.txt output/{ef_dora,em_alex,lola}.json
 ```
@@ -137,11 +142,11 @@ done
 python3 -B -m unittest test_portability
 ```
 
-El resultado esperado son dos pruebas correctas: requisito de pesos ausentes
-y cálculo de WER de una transcripción ficticia. Esto no mide la calidad de
-las voces. Para retirar la receta, guardá tus resultados y quitá `.venv/`,
-`models/`, `output/` y el scratch propio; no borres las cachés ni el lock que
-compartís con otros proyectos.
+Las tres pruebas revisan los hashes del lock, el aviso de pesos ausentes y
+el WER de una transcripción ficticia. Esto no mide la calidad de las voces.
+Para retirar la receta, guardá tus resultados y quitá `.venv/`, `models/`,
+`output/` y el scratch propio; no borres las cachés ni el lock que compartís
+con otros proyectos.
 
 ## Derechos
 

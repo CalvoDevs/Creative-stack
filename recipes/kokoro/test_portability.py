@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -9,6 +10,20 @@ ROOT = Path(__file__).resolve().parent
 
 
 class PortabilityTests(unittest.TestCase):
+    def test_lock_hashes_artifacts_and_names_http_requirers(self):
+        lock = (ROOT / 'requirements.txt').read_text(encoding='utf-8')
+        blocks = re.split(r'(?m)\n(?=[\w-]+(?:==| @ ))', '\n' + lock)[1:]
+        by_name = {re.match(r'[\w-]+', block)[0]: block for block in blocks}
+        self.assertIn('torch', by_name)
+        for name, block in by_name.items():
+            with self.subTest(package=name):
+                self.assertRegex(block, r'--hash=sha256:[0-9a-f]{64}(?=\s|$)')
+        for package, requirer in [('httpx2', 'weasel'), ('httpcore2', 'httpx2')]:
+            with self.subTest(package=package, requirer=requirer):
+                self.assertRegex(by_name[package],
+                                 rf'(?m)^    # via(?: {requirer}$|\n(?:    #   .+\n)*'
+                                 rf'    #   {requirer}$)')
+
     def test_missing_models_are_reported_before_importing_torch(self):
         with tempfile.TemporaryDirectory() as tmp:
             result = subprocess.run([sys.executable, '-B', str(ROOT / 'narrar.py'),

@@ -2,6 +2,9 @@ kokoro==0.9.4
 misaki==0.9.4
 espeakng-loader==0.2.4
 huggingface-hub==0.34.4
+# Weasel requires httpx2, which pins httpcore2; both are from:
+# https://github.com/pydantic/httpx2/tree/v2.12.0
+httpx2==2.12.0
 safetensors==0.6.2
 soundfile==0.13.1
 torch @ https://download.pytorch.org/whl/cpu/torch-2.8.0%2Bcpu-cp312-cp312-manylinux_2_28_x86_64.whl
